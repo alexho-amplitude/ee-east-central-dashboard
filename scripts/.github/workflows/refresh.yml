@@ -1,0 +1,43 @@
+name: Refresh Dashboard
+
+on:
+  schedule:
+    # Every weekday at 7 AM ET (11:00 UTC — adjusts for daylight saving automatically)
+    - cron: "0 11 * * 1-5"
+  workflow_dispatch:   # allow one-click manual refresh from GitHub UI
+
+permissions:
+  contents: write      # needed to commit the refreshed index.html
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Refresh data from Salesforce
+        run: python scripts/refresh_data.py
+        env:
+          SF_CLIENT_ID:      ${{ secrets.SF_CLIENT_ID }}
+          SF_CLIENT_SECRET:  ${{ secrets.SF_CLIENT_SECRET }}
+          SF_USERNAME:       ${{ secrets.SF_USERNAME }}
+          SF_PASSWORD:       ${{ secrets.SF_PASSWORD }}
+          SF_SECURITY_TOKEN: ${{ secrets.SF_SECURITY_TOKEN }}
+          SF_INSTANCE_URL:   ${{ secrets.SF_INSTANCE_URL }}
+
+      - name: Commit updated dashboard
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "chore: refresh dashboard data [skip ci]"
+          file_pattern: index.html
