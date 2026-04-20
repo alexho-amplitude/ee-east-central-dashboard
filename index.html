@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EE East/Central Weekly Dashboard — Apr 14, 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3354;
+    --text: #e8eaf6;
+    --text-muted: #8b91b3;
+    --accent: #5c6bc0;
+    --accent2: #7986cb;
+    --green: #4caf7d;
+    --green-bg: rgba(76,175,125,0.12);
+    --yellow: #ffca28;
+    --yellow-bg: rgba(255,202,40,0.12);
+    --red: #ef5350;
+    --red-bg: rgba(239,83,80,0.12);
+    --amp-blue: #1e88e5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); font-size: 13px; }
+
+  /* HEADER */
+  .header { background: linear-gradient(135deg, #1a1d27 0%, #0f1117 100%); border-bottom: 1px solid var(--border); padding: 18px 28px; display: flex; align-items: center; justify-content: space-between; }
+  .header-left h1 { font-size: 18px; font-weight: 700; color: #fff; }
+  .header-left p { color: var(--text-muted); font-size: 12px; margin-top: 3px; }
+  .header-badge { background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 2px; padding: 0 28px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .tab { padding: 12px 20px; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--text-muted); border-bottom: 2px solid transparent; transition: all .2s; }
+  .tab.active { color: var(--accent2); border-bottom-color: var(--accent2); }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  /* PANELS */
+  .panel { display: none; padding: 24px 28px; }
+  .panel.active { display: block; }
+
+  /* SUMMARY ROW */
+  .summary-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .stat-card .label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+  .stat-card .value { font-size: 22px; font-weight: 700; color: #fff; }
+  .stat-card .sub { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+  .stat-card.clickable { cursor: pointer; transition: border-color .15s, transform .1s, background .15s; }
+  .stat-card.clickable:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .stat-card.clickable.card-active { border-color: var(--accent); background: rgba(99,102,241,0.13); }
+  .stat-card.clickable.card-active .label { color: var(--accent); }
+
+  /* HEALTH PILLS */
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+  .pill.green { background: var(--green-bg); color: var(--green); }
+  .pill.yellow { background: var(--yellow-bg); color: var(--yellow); }
+  .pill.red { background: var(--red-bg); color: var(--red); }
+  .pill.gray { background: rgba(139,145,179,0.15); color: var(--text-muted); }
+
+  /* RENEWAL BADGE */
+  .ren-badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+  .ren-red { background: var(--red-bg); color: var(--red); }
+  .ren-yellow { background: var(--yellow-bg); color: var(--yellow); }
+  .ren-green { background: var(--green-bg); color: var(--green); }
+
+  /* ALERTS PANEL */
+  .alerts-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .alert-card { border-radius: 10px; padding: 12px 14px; border-left: 3px solid; }
+  .alert-card.red { background: var(--red-bg); border-color: var(--red); }
+  .alert-card.yellow { background: var(--yellow-bg); border-color: var(--yellow); }
+  .alert-card .alert-title { font-weight: 600; font-size: 12px; margin-bottom: 4px; }
+  .alert-card.red .alert-title { color: var(--red); }
+  .alert-card.yellow .alert-title { color: var(--yellow); }
+  .alert-card .alert-body { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+
+  /* CONTROLS */
+  .controls { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+  .search-input { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; color: var(--text); font-size: 12px; width: 220px; outline: none; }
+  .search-input::placeholder { color: var(--text-muted); }
+  .search-input:focus { border-color: var(--accent); }
+  .filter-group { display: flex; gap: 4px; }
+  .filter-btn { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 5px 11px; font-size: 11px; font-weight: 500; color: var(--text-muted); cursor: pointer; transition: all .15s; }
+  .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .filter-btn:hover:not(.active) { border-color: var(--accent); color: var(--text); }
+  .filter-label { font-size: 11px; color: var(--text-muted); align-self: center; }
+  .spacer { flex: 1; }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: var(--surface2); color: var(--text-muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; padding: 10px 12px; text-align: left; cursor: pointer; white-space: nowrap; user-select: none; border-bottom: 1px solid var(--border); }
+  th:hover { color: var(--text); }
+  th .sort-arrow { margin-left: 4px; opacity: .4; font-size: 10px; }
+  th.sorted .sort-arrow { opacity: 1; color: var(--accent2); }
+  td { padding: 10px 12px; border-bottom: 1px solid rgba(46,51,84,.5); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(92,107,192,.06); }
+  tr.dimmed td { opacity: .55; }
+  .account-name { font-weight: 600; color: #fff; font-size: 12px; }
+  .org-id { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+  .comments-cell { font-size: 11px; color: var(--text-muted); line-height: 1.5; max-width: 240px; }
+  .score-cell { font-weight: 700; }
+  .overdue-tag { display: inline-block; background: rgba(239,83,80,.15); color: var(--red); font-size: 10px; font-weight: 600; padding: 1px 5px; border-radius: 4px; margin-left: 4px; }
+  .overage-tag { display: inline-block; background: rgba(255,202,40,.15); color: var(--yellow); font-size: 10px; font-weight: 600; padding: 1px 5px; border-radius: 4px; }
+  .zero-tag { display: inline-block; background: rgba(239,83,80,.15); color: var(--red); font-size: 10px; font-weight: 600; padding: 1px 5px; border-radius: 4px; }
+  .empty-state { padding: 40px; text-align: center; color: var(--text-muted); font-size: 13px; }
+
+  /* DONUT */
+  .charts-row { display: flex; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+  .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; min-width: 160px; }
+  .chart-card .chart-title { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 10px; }
+  .donut-wrap { position: relative; display: flex; justify-content: center; }
+  .donut-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); text-align: center; }
+  .donut-center .dc-num { font-size: 18px; font-weight: 700; color: #fff; }
+  .donut-center .dc-label { font-size: 9px; color: var(--text-muted); text-transform: uppercase; }
+  .legend { margin-top: 10px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* WORKLOAD BARS */
+  .workload-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; flex: 1; min-width: 200px; }
+  .workload-card .chart-title { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 10px; }
+  .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .bar-label { font-size: 11px; color: var(--text); width: 95px; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-track { flex: 1; background: var(--surface2); border-radius: 4px; height: 8px; }
+  .bar-fill { height: 8px; border-radius: 4px; background: var(--accent); }
+  .bar-count { font-size: 11px; color: var(--text-muted); width: 18px; text-align: right; }
+
+  /* ARR OUTLOOK TAG */
+  .outlook-tag { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: 600; }
+  .outlook-growth { background: var(--green-bg); color: var(--green); }
+  .outlook-retain { background: rgba(92,107,192,.15); color: var(--accent2); }
+  .outlook-risk { background: var(--red-bg); color: var(--red); }
+  .outlook-churn { background: rgba(239,83,80,.25); color: #ff6b6b; }
+  .outlook-flat { background: rgba(139,145,179,.12); color: var(--text-muted); }
+
+  /* EXEC SUMMARY PANEL */
+  .exec-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px; margin-bottom: 20px; font-size: 13px; line-height: 1.7; white-space: pre-wrap; color: var(--text); font-family: 'Inter', sans-serif; }
+
+  @media (max-width: 768px) {
+    .header { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .summary-row { grid-template-columns: repeat(2, 1fr); }
+    .controls { flex-direction: column; align-items: flex-start; }
+    .search-input { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>📊 EE East/Central Weekly Dashboard</h1>
+    <p>Alex Ho · Emerging Enterprise · East &amp; Central · As of April 14, 2026</p>
+  </div>
+  <div class="header-badge">Week of Apr 14</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('ps')">PS Projects</div>
+  <div class="tab" onclick="switchTab('accounts')">250K+ Accounts</div>
+  <div class="tab" onclick="switchTab('tsm')">TSM Report <span style="background:var(--green);color:#000;font-size:10px;padding:1px 6px;border-radius:8px;margin-left:4px">LIVE</span></div>
+  <div class="tab" onclick="switchTab('exec')">Exec Summary</div>
+</div>
+
+<!-- ==================== TAB 1: PS PROJECTS ==================== -->
+<div id="tab-ps" class="panel active">
+
+  <div id="ps-alerts" class="alerts-row"></div>
+
+  <div class="summary-row" id="ps-stats"></div>
+
+  <div class="charts-row" id="ps-charts"></div>
+
+  <div class="controls">
+    <input class="search-input" id="ps-search" placeholder="Search accounts, TSM/CSA, type…" oninput="renderPS()">
+    <span class="filter-label">Status:</span>
+    <div class="filter-group">
+      <button class="filter-btn active" id="ps-status-Active" onclick="psStatusFilter('Active')">Active</button>
+      <button class="filter-btn" id="ps-status-Closed" onclick="psStatusFilter('Closed')">Closed</button>
+      <button class="filter-btn" id="ps-status-All" onclick="psStatusFilter('All')">All</button>
+    </div>
+    <span class="filter-label">Type:</span>
+    <div class="filter-group">
+      <button class="filter-btn active" id="ps-type-All" onclick="psTypeFilter('All')">All</button>
+      <button class="filter-btn" id="ps-type-PSP" onclick="psTypeFilter('PSP')">PSP</button>
+      <button class="filter-btn" id="ps-type-NonPSP" onclick="psTypeFilter('NonPSP')">Non-PSP</button>
+    </div>
+    <span class="filter-label">Health:</span>
+    <div class="filter-group">
+      <button class="filter-btn active" id="ps-health-All" onclick="psHealthFilter('All')">All</button>
+      <button class="filter-btn" id="ps-health-Green" onclick="psHealthFilter('Green')">🟢</button>
+      <button class="filter-btn" id="ps-health-Yellow" onclick="psHealthFilter('Yellow')">🟡</button>
+      <button class="filter-btn" id="ps-health-Red" onclick="psHealthFilter('Red')">🔴</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th onclick="sortPS('account')">Account <span class="sort-arrow">↕</span></th>
+          <th onclick="sortPS('tsmcsa')">TSM/CSA <span class="sort-arrow">↕</span></th>
+          <th onclick="sortPS('type')">Type <span class="sort-arrow">↕</span></th>
+          <th onclick="sortPS('health')">Health <span class="sort-arrow">↕</span></th>
+          <th onclick="sortPS('usage')">Usage <span class="sort-arrow">↕</span></th>
+          <th onclick="sortPS('vol')">Vol% <span class="sort-arrow">↕</span></th>
+          <th onclick="sortPS('mau')">MAU <span class="sort-arrow">↕</span></th>
+          <th onclick="sortPS('arr')">ARR <span class="sort-arrow">↕</span></th>
+          <th onclick="sortPS('pct')">% Done <span class="sort-arrow">↕</span></th>
+          <th onclick="sortPS('start')">Start <span class="sort-arrow">↕</span></th>
+          <th onclick="sortPS('due')">Due <span class="sort-arrow">↕</span></th>
+          <th onclick="sortPS('renewal')">Days to Renewal <span class="sort-arrow">↕</span></th>
+          <th>Comments</th>
+        </tr>
+      </thead>
+      <tbody id="ps-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ==================== TAB 2: 250K+ ACCOUNTS ==================== -->
+<div id="tab-accounts" class="panel">
+
+  <div class="summary-row" id="acct-stats"></div>
+
+  <div class="controls">
+    <input class="search-input" id="acct-search" placeholder="Search account, CSM, Org ID…" oninput="renderAccounts()">
+    <span class="filter-label">Outlook:</span>
+    <div class="filter-group">
+      <button class="filter-btn active" id="acct-outlook-All" onclick="acctOutlookFilter('All')">All</button>
+      <button class="filter-btn" id="acct-outlook-Growth" onclick="acctOutlookFilter('Growth')">Growth</button>
+      <button class="filter-btn" id="acct-outlook-Retain" onclick="acctOutlookFilter('Retain')">Retain</button>
+      <button class="filter-btn" id="acct-outlook-Risk" onclick="acctOutlookFilter('Risk')">Risk</button>
+    </div>
+    <span class="filter-label">Health:</span>
+    <div class="filter-group">
+      <button class="filter-btn active" id="acct-health-All" onclick="acctHealthFilter('All')">All</button>
+      <button class="filter-btn" id="acct-health-Green" onclick="acctHealthFilter('Green')">🟢</button>
+      <button class="filter-btn" id="acct-health-Yellow" onclick="acctHealthFilter('Yellow')">🟡</button>
+      <button class="filter-btn" id="acct-health-Red" onclick="acctHealthFilter('Red')">🔴</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th onclick="sortAccts('account')">Account <span class="sort-arrow">↕</span></th>
+          <th onclick="sortAccts('csm')">CSM <span class="sort-arrow">↕</span></th>
+          <th onclick="sortAccts('health')">Health <span class="sort-arrow">↕</span></th>
+          <th onclick="sortAccts('usage')">Usage <span class="sort-arrow">↕</span></th>
+          <th onclick="sortAccts('vol')">Vol% <span class="sort-arrow">↕</span></th>
+          <th onclick="sortAccts('mau')">MAU <span class="sort-arrow">↕</span></th>
+          <th onclick="sortAccts('arr')">ARR <span class="sort-arrow">↕</span></th>
+          <th onclick="sortAccts('renewal_outlook')">Renewal Outlook <span class="sort-arrow">↕</span></th>
+          <th onclick="sortAccts('days')">Days to Renewal <span class="sort-arrow">↕</span></th>
+          <th onclick="sortAccts('arr_outlook')">ARR Outlook <span class="sort-arrow">↕</span></th>
+          <th>Org ID</th>
+          <th>Comments</th>
+        </tr>
+      </thead>
+      <tbody id="acct-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ==================== TAB 3: TSM LIVE REPORT ==================== -->
+<div id="tab-tsm" class="panel">
+
+  <div style="background:rgba(76,175,125,0.08);border:1px solid rgba(76,175,125,0.25);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:var(--text-muted);">
+    📡 <strong style="color:var(--green)">Live Salesforce</strong> — Pulled Apr 14, 2026 · <strong style="color:var(--text)">Full team book: Alex Ho (92) + Ariana Henck (56) + Mike Jackson (29)</strong> · Total: <strong style="color:var(--text)">177 accounts · $25.1M ARR</strong>.
+    TSM Sentiment is TSM-entered and may be stale (auto-reset after 104 days). Use the TSM filter to isolate any rep's book.
+  </div>
+
+  <div class="summary-row" id="tsm-stats"></div>
+
+  <div class="alerts-row" id="tsm-alerts"></div>
+
+  <div class="controls">
+    <input class="search-input" id="tsm-search" placeholder="Search account, TSM, sentiment…" oninput="renderTSM()">
+    <span class="filter-label">Sentiment:</span>
+    <div class="filter-group">
+      <button class="filter-btn active" id="tsm-sent-All" onclick="tsmSentFilter('All')">All</button>
+      <button class="filter-btn" id="tsm-sent-Red" onclick="tsmSentFilter('Red')">🔴 Red</button>
+      <button class="filter-btn" id="tsm-sent-Yellow" onclick="tsmSentFilter('Yellow')">🟡 Yellow</button>
+      <button class="filter-btn" id="tsm-sent-Green" onclick="tsmSentFilter('Green')">🟢 Green</button>
+      <button class="filter-btn" id="tsm-sent-Stale" onclick="tsmSentFilter('Stale')">⏰ Stale</button>
+    </div>
+    <span class="filter-label">TSM:</span>
+    <div class="filter-group">
+      <button class="filter-btn active" id="tsm-tsm-All" onclick="tsmTSMFilter('All')">All</button>
+      <button class="filter-btn" id="tsm-tsm-Alex" onclick="tsmTSMFilter('Alex Ho')">Alex Ho</button>
+      <button class="filter-btn" id="tsm-tsm-Ariana" onclick="tsmTSMFilter('Ariana Henck')">Ariana</button>
+      <button class="filter-btn" id="tsm-tsm-Mike" onclick="tsmTSMFilter('Mike Jackson')">Mike J</button>
+    </div>
+    <span class="filter-label">Outlook:</span>
+    <div class="filter-group">
+      <button class="filter-btn active" id="tsm-out-All" onclick="tsmOutlookFilter('All')">All</button>
+      <button class="filter-btn" id="tsm-out-Upsell" onclick="tsmOutlookFilter('Upsell')">⬆ Upsell</button>
+      <button class="filter-btn" id="tsm-out-Flat" onclick="tsmOutlookFilter('Flat')">➡ Flat</button>
+      <button class="filter-btn" id="tsm-out-Churn" onclick="tsmOutlookFilter('Churn')">⚠ Churn Risk</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th onclick="sortTSM('account')">Account <span class="sort-arrow">↕</span></th>
+          <th onclick="sortTSM('tsm')">TSM <span class="sort-arrow">↕</span></th>
+          <th onclick="sortTSM('csa')">CSA <span class="sort-arrow">↕</span></th>
+          <th onclick="sortTSM('sentiment')">Sentiment <span class="sort-arrow">↕</span></th>
+          <th onclick="sortTSM('arr')">ARR <span class="sort-arrow">↕</span></th>
+          <th onclick="sortTSM('renewal')">Renewal <span class="sort-arrow">↕</span></th>
+          <th onclick="sortTSM('days')">Days <span class="sort-arrow">↕</span></th>
+          <th onclick="sortTSM('outlook')">Outlook <span class="sort-arrow">↕</span></th>
+          <th>Products</th>
+          <th>Region</th>
+          <th>TSM Comment</th>
+        </tr>
+      </thead>
+      <tbody id="tsm-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ==================== TAB 4: EXEC SUMMARY ==================== -->
+<div id="tab-exec" class="panel">
+  <div class="exec-box" id="exec-content"></div>
+</div>
+
+<script>
+// ===== DATA =====
+const TODAY = new Date('2026-04-14');
+
+function daysTo(dateStr) {
+  if (!dateStr) return null;
+  const d = new Date(dateStr);
+  return Math.round((d - TODAY) / 86400000);
+}
+
+function fmtARR(v) {
+  if (!v) return '—';
+  if (v >= 1000000) return '$' + (v/1000000).toFixed(2) + 'M';
+  return '$' + Math.round(v/1000).toLocaleString() + 'K';
+}
+
+function fmtDate(s) {
+  if (!s) return '—';
+  return s.slice(0,7).replace('-','/');
+}
+
+function renBadge(days) {
+  if (days === null) return '<span class="ren-badge ren-green">N/A</span>';
+  if (days < 0) return `<span class="ren-badge ren-red">Expired</span>`;
+  if (days <= 90) return `<span class="ren-badge ren-red">${days}d 🔴</span>`;
+  if (days <= 180) return `<span class="ren-badge ren-yellow">${days}d 🟡</span>`;
+  return `<span class="ren-badge ren-green">${days}d</span>`;
+}
+
+function healthPill(color, score) {
+  const c = (color||'').toLowerCase();
+  if (c === 'red') return `<span class="pill red">🔴 Red${score ? ' ('+score+')' : ''}</span>`;
+  if (c === 'yellow') return `<span class="pill yellow">🟡 Yellow${score ? ' ('+score+')' : ''}</span>`;
+  if (c === 'green') return `<span class="pill green">🟢 Green${score ? ' ('+score+')' : ''}</span>`;
+  return `<span class="pill gray">— Unknown</span>`;
+}
+
+function usagePill(color) {
+  const c = (color||'').toLowerCase();
+  if (c === 'red') return `<span class="pill red">🔴</span>`;
+  if (c === 'yellow') return `<span class="pill yellow">🟡</span>`;
+  if (c === 'green') return `<span class="pill green">🟢</span>`;
+  return `<span class="pill gray">—</span>`;
+}
+
+function volDisplay(vol) {
+  if (vol === null || vol === undefined) return '—';
+  const v = parseFloat(vol);
+  if (v === 0) return `<span class="zero-tag">0%</span>`;
+  if (v >= 120) return `${v.toFixed(0)}% <span class="overage-tag">OVER</span>`;
+  return v.toFixed(0) + '%';
+}
+
+function outlookTag(outlook) {
+  if (!outlook) return '<span class="outlook-tag outlook-flat">—</span>';
+  const o = outlook.toLowerCase();
+  if (o.includes('upsell')) return `<span class="outlook-tag outlook-growth">Upsell</span>`;
+  if (o.includes('full churn')) return `<span class="outlook-tag outlook-churn">Full Churn</span>`;
+  if (o.includes('partial churn')) return `<span class="outlook-tag outlook-risk">Partial Churn</span>`;
+  if (o.includes('flat')) return `<span class="outlook-tag outlook-flat">Flat</span>`;
+  return `<span class="outlook-tag outlook-retain">${outlook}</span>`;
+}
+
+function arrOutlookTag(outlook) {
+  if (!outlook) return '<span class="outlook-tag outlook-flat">—</span>';
+  const o = outlook.toLowerCase();
+  if (o.includes('upsell')) return `<span class="outlook-tag outlook-growth">Growth</span>`;
+  if (o.includes('full churn') || o.includes('partial churn')) return `<span class="outlook-tag outlook-risk">Risk</span>`;
+  if (o.includes('flat')) return `<span class="outlook-tag outlook-retain">Retain</span>`;
+  return `<span class="outlook-tag outlook-flat">—</span>`;
+}
+
+function isPSP(type) {
+  return type && (type.toLowerCase().includes('psp') || type.toLowerCase().includes('premium success') || type.toLowerCase().includes('success package'));
+}
+
+// ===== PS PROJECTS DATA =====
+const PS_DATA = [
+  {
+    account: 'Wattpad', orgId: '278729', tsmcsa: 'Abi Moosa', csm: 'Alex Ho',
+    type: 'Premium Success Package', status: 'Active',
+    healthColor: 'Red', healthScore: 41, usageColor: 'Yellow',
+    arr: 502247, vol: 112.4, mau: 26, pct: 5,
+    start: '2024-04-01', due: '2025-03-31', renewal: '2027-04-01',
+    renewalOutlook: 'Upsell',
+    comments: 'Overdue project (due Mar 2025, 5% complete). Vol at 112% — overage risk. Red health. No recent meeting context this week; proactive outreach needed.'
+  },
+  {
+    account: 'DigitalOcean', orgId: '306728', tsmcsa: 'Abi Moosa', csm: 'Alex Ho',
+    type: 'PSP - Basic', status: 'Active',
+    healthColor: 'Yellow', healthScore: 57, usageColor: 'Yellow',
+    arr: 501000, vol: 72.1, mau: 47, pct: 7,
+    start: '2024-10-01', due: null, renewal: '2026-10-01',
+    renewalOutlook: 'Upsell',
+    comments: 'Abi confirmed as permanent owner (Apr 6 decision). Renewal Oct 2026 (~170d). Customer pushing for May EBR; security team reviewing AI capabilities. Nitin shadowing for backup coverage.'
+  },
+  {
+    account: 'Unum', orgId: '323715', tsmcsa: 'Nitin Sethi', csm: 'Ariana Henck',
+    type: 'PSP - Basic', status: 'Active',
+    healthColor: 'Yellow', healthScore: 55, usageColor: 'Yellow',
+    arr: 440508, vol: 65.6, mau: 28, pct: 0,
+    start: '2025-01-01', due: '2025-12-31', renewal: '2027-01-01',
+    renewalOutlook: 'Upsell',
+    comments: 'Project overdue (0% complete, due Dec 2025). Vol at 66%, MAU at 28. Ariana introducing Sally to account this week. Arlo deal flat at $40K due to underutilization + experiment issues.'
+  },
+  {
+    account: "Zaxby's Franchising", orgId: '164412', tsmcsa: 'Nitin Sethi', csm: 'Alex Ho',
+    type: 'PSP - Basic', status: 'Active',
+    healthColor: 'Red', healthScore: 48, usageColor: 'Yellow',
+    arr: 260163, vol: 63.1, mau: 30, pct: 0,
+    start: '2025-04-01', due: '2026-03-31', renewal: '2027-04-01',
+    renewalOutlook: 'Upsell',
+    comments: 'Project overdue (0% complete, due Mar 2026). Red health. No recent Granola context — needs proactive check-in from Nitin.'
+  },
+  {
+    account: 'Questrade', orgId: '306397', tsmcsa: 'Abi Moosa', csm: 'Gina Bradley',
+    type: 'PSP - Advanced', status: 'Active',
+    healthColor: 'Yellow', healthScore: 64, usageColor: 'Yellow',
+    arr: 738027, vol: 12.4, mau: 87, pct: 6,
+    start: '2025-07-01', due: '2026-06-30', renewal: '2028-07-01',
+    renewalOutlook: 'Upsell',
+    comments: 'Vol only 12% despite $738K ARR — significant under-utilization risk. Abi rolling off; James transitioned end of March. Full documentation ready for incoming CSA. Sally may request Abi stays (Toronto proximity).'
+  },
+  {
+    account: 'Bentley Systems', orgId: '379661', tsmcsa: 'Abi Moosa', csm: 'Alex Ho',
+    type: 'PSP - Advanced', status: 'Active',
+    healthColor: 'Red', healthScore: 34, usageColor: 'Red',
+    arr: 1044667, vol: 4.6, mau: 92, pct: 0,
+    start: '2025-10-01', due: '2026-09-30', renewal: '2028-10-01',
+    renewalOutlook: null,
+    comments: '🚨 CRITICAL: $1M+ ARR, Red health (34), Vol at 4.6% — near-zero product adoption. 0% PSP complete. Urgent outreach plan needed. No recent meeting context; Alex to assess and drive escalation.'
+  },
+  {
+    account: 'The RealReal', orgId: '41447', tsmcsa: 'Mike Jackson', csm: 'Steven Garboden',
+    type: 'Experiment Core Implementation', status: 'Active',
+    healthColor: 'Yellow', healthScore: 74, usageColor: 'Green',
+    arr: 400000, vol: 117.2, mau: 58, pct: 50,
+    start: '2025-10-01', due: '2025-12-30', renewal: '2027-10-01',
+    renewalOutlook: 'Upsell',
+    comments: 'Implementation overdue (due Dec 2025, 50% complete). Vol at 117% — overage territory. No recent meeting context; Mike Jackson to provide status update.'
+  },
+  {
+    account: 'Equinix', orgId: '89699', tsmcsa: 'Mike Jackson', csm: 'Gina Bradley',
+    type: 'Analytics Comprehensive Implementation', status: 'Active',
+    healthColor: 'Yellow', healthScore: 71, usageColor: 'Yellow',
+    arr: 282000, vol: 73.6, mau: 52, pct: 14,
+    start: '2026-01-01', due: '2026-05-31', renewal: '2029-01-01',
+    renewalOutlook: 'Flat',
+    comments: '14% complete on Analytics Implementation (due May 31). On track but scope is large. No meeting context this week — check-in with Mike Jackson on milestone status.'
+  },
+  {
+    account: 'Meridian Credit Union', orgId: '400130', tsmcsa: 'Abi Moosa', csm: 'Alex Ho',
+    type: 'PSP - Basic', status: 'Active',
+    healthColor: 'Red', healthScore: 21, usageColor: 'Red',
+    arr: 149900, vol: 0, mau: 0, pct: 0,
+    start: '2026-01-01', due: '2026-12-31', renewal: '2028-01-01',
+    renewalOutlook: null,
+    comments: '🚨 Zero events, zero MAU. Health score 21 — likely not yet deployed. PSP started Jan 2026 at 0% progress. Abi to confirm deployment status and drive first instrumentation milestone.'
+  }
+];
+
+// ===== 250K+ ACCOUNTS DATA =====
+const ACCT_DATA = [
+  { account: 'WHOOP', orgId: '75592', csm: 'Mike Jackson', healthColor: 'Yellow', healthScore: 71, usageColor: 'Green', arr: 1363450, vol: 98.8, mau: 188, renewal: '2028-01-01', renewalOutlook: 'Upsell', comments: 'Healthy account. Vol at 99%, MAU 188. No renewal urgency (Jan 2028). Mike Jackson leading.' },
+  { account: 'Bentley Systems', orgId: '379661', csm: 'Alex Ho', healthColor: 'Red', healthScore: 34, usageColor: 'Red', arr: 1044667, vol: 4.6, mau: 92, renewal: '2028-10-01', renewalOutlook: null, comments: '🚨 $1M+ ARR, health 34, Vol 4.6%. PSP Advanced active (0% complete). No renewal outlook set. Urgent engagement plan needed.' },
+  { account: 'Questrade', orgId: '306397', csm: 'Gina Bradley', healthColor: 'Yellow', healthScore: 64, usageColor: 'Yellow', arr: 738027, vol: 12.4, mau: 87, renewal: '2028-07-01', renewalOutlook: 'Upsell', comments: 'Vol at 12% — significant underutilization for $738K account. PSP Advanced in flight. CSA transition in progress; documentation complete.' },
+  { account: 'Wattpad', orgId: '278729', csm: 'Alex Ho', healthColor: 'Red', healthScore: 41, usageColor: 'Yellow', arr: 502247, vol: 112.4, mau: 26, renewal: '2027-04-01', renewalOutlook: 'Upsell', comments: 'Red health, PSP overdue (was due Mar 2025). Overage at 112%. Low MAU (26) despite overage — usage concentrated. Monitor for contraction risk at renewal.' },
+  { account: 'DigitalOcean', orgId: '306728', csm: 'Alex Ho', healthColor: 'Yellow', healthScore: 57, usageColor: 'Yellow', arr: 501000, vol: 72.1, mau: 47, renewal: '2026-10-01', renewalOutlook: 'Upsell', comments: 'Renewal Oct 2026 (170d). Abi Moosa confirmed as permanent CSA. Customer pushing for early May EBR; security team evaluating AI features. Strong relationship.' },
+  { account: 'Unum', orgId: '323715', csm: 'Ariana Henck', healthColor: 'Yellow', healthScore: 55, usageColor: 'Yellow', arr: 440508, vol: 65.6, mau: 28, renewal: '2027-01-01', renewalOutlook: 'Upsell', comments: 'Yellow health; Arlo expansion flat at $40K due to underutilization + experiment issues (per forecast call). Ariana and Sally connecting on account this week.' },
+  { account: 'WW (formerly Weight Watchers)', orgId: '253406', csm: 'Ariana Henck', healthColor: 'Yellow', healthScore: 61, usageColor: 'Yellow', arr: 439000, vol: 95, mau: 65, renewal: '2028-03-01', renewalOutlook: 'Upsell', comments: 'Vol at 95%, MAU 65. No immediate renewal risk (Mar 2028). Ariana taking over; no recent meeting context yet.' },
+  { account: 'Hopper', orgId: '61902', csm: 'Alex Ho', healthColor: 'Yellow', healthScore: 53, usageColor: 'Yellow', arr: 429759, vol: 76.3, mau: 153, renewal: '2027-10-01', renewalOutlook: 'Upsell', comments: 'Yellow health (53). Vol at 76%, MAU healthy at 153. No recent meeting context — include in cadence review.' },
+  { account: 'LifeChurch', orgId: '114617', csm: 'Mike Jackson', healthColor: 'Yellow', healthScore: 64, usageColor: 'Yellow', arr: 404999, vol: 102.3, mau: 103, renewal: '2027-01-01', renewalOutlook: 'Upsell', comments: 'Vol at 102% (slight overage), MAU 103. Account transition decision deferred pending Ganit\'s new hire ramp. Mike Jackson continuing.' },
+  { account: 'The RealReal', orgId: '41447', csm: 'Steven Garboden', healthColor: 'Yellow', healthScore: 74, usageColor: 'Green', arr: 400000, vol: 117.2, mau: 58, renewal: '2027-10-01', renewalOutlook: 'Upsell', comments: 'Good health (74), vol at 117% (overage). Experiment implementation overdue (Dec 2025, 50% done). Mike Jackson to provide update.' },
+  { account: 'ecobee', orgId: '64369', csm: 'Ariana Henck', healthColor: 'Green', healthScore: 75, usageColor: 'Yellow', arr: 360000, vol: 76.2, mau: 77, renewal: '2028-08-01', renewalOutlook: 'Upsell', comments: 'Green health. No near-term renewal risk. Ariana taking ownership; no recent meeting context yet.' },
+  { account: 'Underdog Fantasy', orgId: '192749', csm: 'Alex Ho', healthColor: 'Yellow', healthScore: 72, usageColor: 'Green', arr: 328950, vol: 119.2, mau: 107, renewal: '2028-03-01', renewalOutlook: 'Upsell', comments: 'Vol at 119% (approaching overage). MAU healthy at 107. No recent meeting context.' },
+  { account: 'Abridge AI', orgId: '68198', csm: 'Mike Jackson', healthColor: 'Green', healthScore: 77, usageColor: 'Green', arr: 309000, vol: 105.7, mau: 46, renewal: '2026-10-01', renewalOutlook: 'Flat', comments: 'Green health, good usage (106%). Renewal in Oct 2026 (~170d). Flat outlook — confirm EB alignment before R-90. Mike Jackson leading.' },
+  { account: 'Vizient, Inc.', orgId: '409645', csm: 'Alex Ho', healthColor: 'Red', healthScore: 5, usageColor: 'Red', arr: 290000, vol: 0, mau: 0, renewal: '2029-04-01', renewalOutlook: null, comments: '🚨 Health score 5 — near-zero. Zero events, zero MAU. Likely a new land not yet deployed. Immediate deployment check required; no meeting context found.' },
+  { account: 'SimpliSafe', orgId: '74459', csm: 'Mike Jackson', healthColor: 'Yellow', healthScore: 56, usageColor: 'Yellow', arr: 289052, vol: 55.7, mau: 74, renewal: '2027-04-01', renewalOutlook: 'Upsell', comments: 'Vol at 56%, MAU 74. Yellow health. No recent meeting context.' },
+  { account: 'dbt Labs', orgId: '334658', csm: 'Ariana Henck', healthColor: 'Yellow', healthScore: 61, usageColor: 'Red', arr: 287200, vol: 66.9, mau: 28, renewal: '2027-04-01', renewalOutlook: 'Flat', comments: 'Usage health Red despite Yellow overall. MAU low (28) for a $287K account. Flat renewal outlook. Ariana to assess adoption depth.' },
+  { account: 'Gusto', orgId: '154136', csm: 'Mike Jackson', healthColor: 'Green', healthScore: 82, usageColor: 'Green', arr: 283813, vol: 113.6, mau: 154, renewal: '2026-09-01', renewalOutlook: 'Flat', comments: 'Strong health (82), vol at 114%, MAU 154. Renewal Sep 2026 (~140d). Flat outlook — Mike to confirm EB alignment for renewal prep.' },
+  { account: 'James Hardie Building Products', orgId: '199021', csm: 'Ariana Henck', healthColor: 'Red', healthScore: 36, usageColor: 'Red', arr: 275000, vol: 9.2, mau: 7, renewal: '2027-01-01', renewalOutlook: 'Flat', comments: 'Red health (36), Vol at 9%, MAU only 7 for $275K account — severe underutilization. Flat renewal outlook. Ariana to prioritize re-engagement plan.' },
+  { account: 'Providence Health', orgId: '78155', csm: 'Mike Jackson', healthColor: 'Red', healthScore: 43, usageColor: 'Yellow', arr: 270830, vol: 70, mau: 18, renewal: '2027-01-01', renewalOutlook: 'Full Churn', comments: '🔴 Full Churn forecast. Red health (43). MAU only 18. Mike Jackson: escalate churn save plan with executive alignment; EBR needed before Q3 close.' },
+  { account: 'Uniswap Labs', orgId: '177271', csm: 'Alex Ho', healthColor: 'Red', healthScore: 33, usageColor: 'Red', arr: 268125, vol: 28.8, mau: 40, renewal: '2026-07-01', renewalOutlook: 'Partial Churn', comments: '🚨 Renewal in 78 days. Partial Churn forecast. Red health (33). Vol at 29%. Blair needs to follow up; Alison Rub identified as backup contact (per forecast call).' },
+  { account: 'PrizePicks', orgId: '182238', csm: 'Alex Ho', healthColor: 'Yellow', healthScore: 70, usageColor: 'Green', arr: 264528, vol: 204.5, mau: 120, renewal: '2027-10-01', renewalOutlook: null, comments: 'Vol at 204% — major overage. MAU healthy at 120. Expansion / upsell conversation should be in motion. No renewal outlook set.' },
+  { account: 'Schnucks', orgId: '79942', csm: 'Alex Ho', healthColor: 'Red', healthScore: 34, usageColor: 'Red', arr: 260743, vol: 90, mau: 7, renewal: '2027-01-01', renewalOutlook: 'Upsell', comments: 'Red health (34). MAU only 7 for $261K account — very low engagement. Vol at 90%. Upsell outlook set but usage suggests risk. Investigate adoption.' },
+  { account: "Zaxby's Franchising", orgId: '164412', csm: 'Alex Ho', healthColor: 'Red', healthScore: 48, usageColor: 'Yellow', arr: 260163, vol: 63.1, mau: 30, renewal: '2027-04-01', renewalOutlook: 'Upsell', comments: 'Red health, PSP Basic overdue. Vol at 63%, MAU 30. Nitin Sethi leading PSP delivery; needs kickoff and progress milestone set.' },
+  { account: 'SmartBear', orgId: '45867', csm: 'Ariana Henck', healthColor: 'Green', healthScore: 81, usageColor: 'Green', arr: 254405, vol: 68.4, mau: 73, renewal: '2027-04-01', renewalOutlook: 'Upsell', comments: 'Green health (81), good adoption. No near-term renewal pressure. Ariana leading.' },
+  { account: 'Grailed', orgId: '45643', csm: 'Ariana Henck', healthColor: 'Red', healthScore: 35, usageColor: 'Red', arr: 252720, vol: 76.6, mau: 10, renewal: '2026-07-01', renewalOutlook: 'Full Churn', comments: '🚨 Renewal in 78 days. Full Churn forecast. Red health (35). MAU only 10. Ariana: escalate immediately — save plan or managed transition needed by end of April.' },
+  { account: 'onXmaps Inc.', orgId: '22304', csm: 'Ariana Henck', healthColor: 'Yellow', healthScore: 72, usageColor: 'Green', arr: 399090, vol: 91.1, mau: 160, renewal: '2028-07-01', renewalOutlook: 'Upsell', comments: 'Good usage (91%, MAU 160). Yellow health (72). No near-term renewal risk. Ariana taking over.' }
+];
+
+// ===== TSM REPORT DATA (Live SOQL — Alex Ho full 92 accounts + A–F slice for other TSMs, Apr 14 2026) =====
+const TSM_DATA = [
+  { account:'AAR', tsm:'Alex Ho', csa:'-', arr:19750, renewal:'2027-10-01', outlook:'', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'AcuityMD', tsm:'Alex Ho', csa:'-', arr:2614, renewal:'2026-10-02', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'ARB Interactive', tsm:'Alex Ho', csa:'-', arr:197109, renewal:'2027-04-01', outlook:'Upsell', sentiment:'Yellow', stale:true, products:'', region:'Emerging Enterprise', comment:'Oct 26, 2025 - NULL - Automatically reset to N/A due to stale sentiment score and no sentiment update in 104 days' },
+  { account:'Artemis', tsm:'Alex Ho', csa:'-', arr:0, renewal:'2026-05-02', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Articore Group Limited', tsm:'Alex Ho', csa:'-', arr:243333, renewal:'2029-01-01', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Backstage', tsm:'Alex Ho', csa:'-', arr:186720, renewal:'2027-03-01', outlook:'Upsell', sentiment:'Yellow', stale:true, products:'', region:'Emerging Enterprise', comment:'Automatically reset to N/A due to stale sentiment score and no sentiment update in 104 days' },
+  { account:'Bark & Co.', tsm:'Alex Ho', csa:'-', arr:96180, renewal:'2026-06-01', outlook:'Upsell', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 10, 2025 - GREEN - Team is self sufficient and heavy users - Volume and Usage looks good - AE recently left so need to get AE assigned and introduced as Renewal in May.' },
+  { account:'Baylor Scott & White Health', tsm:'Alex Ho', csa:'-', arr:177000, renewal:'2026-09-01', outlook:'Flat', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 20, 2025 - GREEN - Met with new team. Has used cases specifically for their marketing site.' },
+  { account:'beehiiv', tsm:'Alex Ho', csa:'-', arr:65000, renewal:'2027-04-01', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Bentley Systems', tsm:'Alex Ho', csa:'-', arr:1044666, renewal:'2028-10-01', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 23, 2025 - YELLOW - New land customer currently in implementation. Migrating from Pendo.' },
+  { account:'Best Egg', tsm:'Alex Ho', csa:'-', arr:91220, renewal:'2026-09-01', outlook:'Partial Churn', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 10, 2025 - GREEN - Usage in MAU is fantastic - projecting 200% volume - Need Volume upsell discussion.' },
+  { account:'Brigit', tsm:'Alex Ho', csa:'-', arr:175000, renewal:'2027-04-01', outlook:'Upsell', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Maintaining Positive Sentiment. Account just transitioned to Alex. Previous CSM working on renewal execution.' },
+  { account:'Brinks', tsm:'Alex Ho', csa:'-', arr:61560, renewal:'2027-04-01', outlook:'Partial Churn', sentiment:'Red', stale:false, products:'', region:'Emerging Enterprise', comment:'Bought PS services but team is low on people and unable to utilize. Hold off until 2025.' },
+  { account:'Bubble', tsm:'Alex Ho', csa:'-', arr:101175, renewal:'2027-12-01', outlook:'Upsell', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Currently in talks about renewal with Seve our main POC and EB.' },
+  { account:'Calendly', tsm:'Alex Ho', csa:'-', arr:201986, renewal:'2027-03-01', outlook:'Upsell', sentiment:'Red', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 23, 2025 - RED - 48% Projected EV, 51 MAU. Website team recently transitioned to Statsig for experimentation.' },
+  { account:'Cirkul', tsm:'Alex Ho', csa:'-', arr:118359, renewal:'2027-03-01', outlook:'Flat', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Reach outs to build relationships. Get on call to discuss ROI.' },
+  { account:'Citadel Federal Credit Union', tsm:'Alex Ho', csa:'-', arr:78400, renewal:'2027-03-01', outlook:'Upsell', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 10, 2025 - GREEN - Good usage and Volume consumption - Good relationship with EB.' },
+  { account:'Cook Children\'s Health Care System', tsm:'Alex Ho', csa:'-', arr:115000, renewal:'2026-08-01', outlook:'Upsell', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'From Arjun - really positive experience. Implementation took longer but team is happy. Low usage but consistent uptick.' },
+  { account:'Crisp.', tsm:'Alex Ho', csa:'-', arr:23000, renewal:'2028-04-01', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'DailyPay', tsm:'Alex Ho', csa:'-', arr:189800, renewal:'2026-04-01', outlook:'Upsell', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Nov 05, 2025 - YELLOW - 142% Projected EV, 132 MAU. Working with MCP on data audit. Akshay verbally said planning to buy PSP.' },
+  { account:'DigitalOcean', tsm:'Alex Ho', csa:'-', arr:501000, renewal:'2026-10-01', outlook:'Upsell', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Nov 06, 2025 - YELLOW - 60% Projected EV, 66 MAU. Delay in activation evaluation until mid-next year.' },
+  { account:'Dotmatics', tsm:'Alex Ho', csa:'-', arr:2988, renewal:'2026-05-02', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Eight Sleep', tsm:'Alex Ho', csa:'-', arr:90900, renewal:'2027-04-01', outlook:'Flat', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Usage and Volume are super healthy. Need to build relationship more for cross sell.' },
+  { account:'Fabric', tsm:'Alex Ho', csa:'-', arr:640, renewal:'2027-03-02', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Field Nation', tsm:'Alex Ho', csa:'-', arr:62169, renewal:'2026-07-01', outlook:'Flat', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 23, 2025 - YELLOW - Good Usage and happy team. Nothing major blocking.' },
+  { account:'Flex', tsm:'Alex Ho', csa:'-', arr:115500, renewal:'2026-08-01', outlook:'Flat', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 27, 2025 - GREEN - Strong adoption and utilization. Recently met with new head of data.' },
+  { account:'Focusmate', tsm:'Alex Ho', csa:'-', arr:0, renewal:'2026-04-02', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Fortune Magazine', tsm:'Alex Ho', csa:'-', arr:126262, renewal:'2028-04-01', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Found.app', tsm:'Alex Ho', csa:'-', arr:69400, renewal:'2026-08-01', outlook:'Upsell', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Team was working on data cleanup. Usage and adoption is healthy. Need to expand points of contact.' },
+  { account:'G2 (Formerly G2 Crowd)', tsm:'Alex Ho', csa:'-', arr:75999, renewal:'2027-10-01', outlook:'Flat', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Coming back with concerns on license pricing due to lack of adoption. Testing targeted session replay.' },
+  { account:'GN Consumer Hearing Corporation', tsm:'Alex Ho', csa:'-', arr:127500, renewal:'2026-06-01', outlook:'Flat', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Things continue to move along smoothly. Good experiment adoption since renewal and upsell.' },
+  { account:'Halo Collar', tsm:'Alex Ho', csa:'-', arr:117250, renewal:'2027-02-01', outlook:'Upsell', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Nov 03, 2025 - GREEN - Strong usage and team reached out to discuss new AI features.' },
+  { account:'Health Carousel', tsm:'Alex Ho', csa:'-', arr:28215, renewal:'2027-07-01', outlook:'Partial Churn', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'WAU has gone up and been stable since renewal. Need to reconnect and find more use cases.' },
+  { account:'Healthcare.com', tsm:'Alex Ho', csa:'-', arr:84816, renewal:'2026-07-01', outlook:'Flat', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'WAU for Analytics and Exp are healthy. EB back from pat leave in September.' },
+  { account:'Higi', tsm:'Alex Ho', csa:'-', arr:88800, renewal:'2026-12-01', outlook:'Flat', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Ramping up on use, still getting data taxonomy right. Wants to implement Autocapture.' },
+  { account:'Hopper', tsm:'Alex Ho', csa:'-', arr:429759, renewal:'2027-10-01', outlook:'Upsell', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Nov 05, 2025 - GREEN - Renewed 2 years. Org migration underway for Cap1. Multi-tenancy begins Q4.' },
+  { account:'Hopper - Capital One', tsm:'Alex Ho', csa:'-', arr:107439, renewal:'2027-10-01', outlook:'', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 23, 2025 - GREEN - Customer early renewed and split into 2 orgs. 2 year renewal.' },
+  { account:'inKind', tsm:'Alex Ho', csa:'-', arr:134638, renewal:'2028-04-01', outlook:'Flat', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Working with Marketing and Product teams. Getting them on yearly bucket of events vs Monthly due to overages.' },
+  { account:'Insomnia Cookies', tsm:'Alex Ho', csa:'-', arr:50000, renewal:'2027-03-01', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Kensington Tours', tsm:'Alex Ho', csa:'-', arr:55496, renewal:'2026-11-01', outlook:'', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Knix Wear Inc.', tsm:'Alex Ho', csa:'-', arr:85680, renewal:'2027-01-01', outlook:'Flat', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Working on getting different functional teams onboarded. Doing Quarterly Trainings.' },
+  { account:'KOHO', tsm:'Alex Ho', csa:'-', arr:65620, renewal:'2027-03-01', outlook:'Flat', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 28, 2025 - GREEN - Volume consumption going up, pacing at overages. Becoming an actual Bank institution.' },
+  { account:'Ladder', tsm:'Alex Ho', csa:'-', arr:197200, renewal:'2028-04-01', outlook:'', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Later', tsm:'Alex Ho', csa:'-', arr:115400, renewal:'2026-07-01', outlook:'Flat', sentiment:'Yellow', stale:true, products:'', region:'Emerging Enterprise', comment:'Automatically reset to N/A due to stale sentiment score and no sentiment update in 104 days' },
+  { account:'League Inc.', tsm:'Alex Ho', csa:'-', arr:129000, renewal:'2026-06-01', outlook:'Full Churn', sentiment:'Red', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 23, 2025 - YELLOW - Working on getting introduced into marketing team. Main POC Edmund on Data Science team.' },
+  { account:'Lindblad Expeditions', tsm:'Alex Ho', csa:'-', arr:84463, renewal:'2027-09-01', outlook:'Flat', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 10, 2025 - GREEN - Team loves Amplitude. Need to get back in touch about potential cross sell of SR.' },
+  { account:'Lithia Motors', tsm:'Alex Ho', csa:'-', arr:207792, renewal:'2028-12-01', outlook:'Partial Churn', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Nov 06, 2025 - YELLOW - Mixed renewal signals. Will Herzog engaged and interested in 3-year. Mauricio (main user) departing soon. Mixpanel competitive pressure.' },
+  { account:'Merative US L.P.', tsm:'Alex Ho', csa:'-', arr:206985, renewal:'2027-06-01', outlook:'Upsell', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Nov 05, 2025 - YELLOW - 37% Projected EV, 24 MAU. Autocapture issue resolved.' },
+  { account:'Meridian Credit Union Limited', tsm:'Alex Ho', csa:'-', arr:149900, renewal:'2028-01-01', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Moderna Therapeutics', tsm:'Alex Ho', csa:'-', arr:104000, renewal:'2026-11-01', outlook:'Partial Churn', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Internal review - Drew confirmed renewal intent but radio silence since layoffs. 10% headcount cuts. Finance constraints.' },
+  { account:'moonpay usa llc', tsm:'Alex Ho', csa:'-', arr:0, renewal:'2026-02-02', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Morning Consult', tsm:'Alex Ho', csa:'-', arr:63500, renewal:'2026-09-01', outlook:'Upsell', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 10, 2025 - GREEN - Just renewed Sept. 6K+ Chart Computes, 60+ MAU. Great Volume Usage.' },
+  { account:'Motion', tsm:'Alex Ho', csa:'-', arr:159000, renewal:'2027-04-01', outlook:'Flat', sentiment:'Red', stale:true, products:'', region:'Emerging Enterprise', comment:'Automatically reset to N/A due to stale sentiment score and no sentiment update in 104 days' },
+  { account:'NationsBenefits', tsm:'Alex Ho', csa:'-', arr:122760, renewal:'2026-10-01', outlook:'Partial Churn', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Met with team to discuss Renewal. If we can bundle services and keep flat price this could be attractive.' },
+  { account:'Outsystems, Inc.', tsm:'Alex Ho', csa:'-', arr:68024, renewal:'2026-07-01', outlook:'Flat', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 28, 2025 - GREEN - Usage is strong. Just upsold based on overages. Merged contract.' },
+  { account:'Partiful', tsm:'Alex Ho', csa:'-', arr:235000, renewal:'2027-04-01', outlook:'Upsell', sentiment:'Green', stale:true, products:'', region:'Emerging Enterprise', comment:'Automatically reset to N/A due to stale sentiment score and no sentiment update in 104 days' },
+  { account:'Pattern Home, Inc.', tsm:'Alex Ho', csa:'-', arr:149500, renewal:'2027-11-01', outlook:'Flat', sentiment:'Yellow', stale:true, products:'', region:'Emerging Enterprise', comment:'Automatically reset to N/A due to stale sentiment score and no sentiment update in 104 days' },
+  { account:'PGA of America', tsm:'Alex Ho', csa:'-', arr:122950, renewal:'2027-12-01', outlook:'Upsell', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Introduced to the team. RyderCup coming up. Looking for quick wins. Working with Melody and Zilker.' },
+  { account:'Play2Pay', tsm:'Alex Ho', csa:'-', arr:74880, renewal:'2027-06-01', outlook:'Flat', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 10, 2025 - GREEN - 14k Computes last 4 weeks, 30+ MAU. Good volume usage.' },
+  { account:'Potbelly Corporation', tsm:'Alex Ho', csa:'-', arr:100000, renewal:'2026-09-01', outlook:'Partial Churn', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 10, 2025 - YELLOW - Working with BottleRocket. Working through Braze event change.' },
+  { account:'PrizePicks', tsm:'Alex Ho', csa:'-', arr:264528, renewal:'2027-10-01', outlook:'', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Propel', tsm:'Alex Ho', csa:'-', arr:189000, renewal:'2026-08-01', outlook:'Upsell', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 23, 2025 - YELLOW - 112% Projected EV, 70 MAU. Chris on pat leave. Session replay fidelity concerns.' },
+  { account:'RealTruck E-Commerce, LLC', tsm:'Alex Ho', csa:'-', arr:111545, renewal:'2026-09-01', outlook:'Flat', sentiment:'-', stale:true, products:'', region:'Emerging Enterprise', comment:'Automatically reset to N/A due to stale sentiment score and no sentiment update in 104 days' },
+  { account:'Rexall Pharmacy', tsm:'Alex Ho', csa:'-', arr:50000, renewal:'2028-03-01', outlook:'Flat', sentiment:'Yellow', stale:true, products:'', region:'Emerging Enterprise', comment:'Automatically reset to N/A due to stale sentiment score and no sentiment update in 104 days' },
+  { account:'RYPL.COM Inc.', tsm:'Alex Ho', csa:'-', arr:46400, renewal:'2027-04-01', outlook:'Partial Churn', sentiment:'Yellow', stale:false, products:'', region:'Velocity', comment:'Account team working on getting in front of the Rypl.com team.' },
+  { account:'Sanford', tsm:'Alex Ho', csa:'-', arr:162046, renewal:'2029-01-01', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'SC Johnson', tsm:'Alex Ho', csa:'-', arr:50000, renewal:'2027-01-01', outlook:'Flat', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Team starting to send more data and query on it. Interested in LLM SEO beta.' },
+  { account:'Schnucks', tsm:'Alex Ho', csa:'-', arr:260743, renewal:'2027-01-01', outlook:'Upsell', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 15, 2025 - YELLOW - 73% Projected EV, 12 MAU. Low adoption but EB and champions reassure us this is good adoption for them.' },
+  { account:'Sectigo', tsm:'Alex Ho', csa:'-', arr:0, renewal:'2026-05-02', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'SEKO Logistics', tsm:'Alex Ho', csa:'-', arr:18662, renewal:'2027-01-01', outlook:'Flat', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 10, 2025 - RED - No Responsiveness from team on multiple reachouts. Zero to limited usage and volume.' },
+  { account:'Shortcut Software, Inc', tsm:'Alex Ho', csa:'-', arr:69781, renewal:'2026-07-01', outlook:'Flat', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 10, 2025 - YELLOW - Good Volume Usage, 30+ MAU. Lack of connection recently. 9 months till renewal.' },
+  { account:'Sig Sauer Inc', tsm:'Alex Ho', csa:'-', arr:35000, renewal:'2028-03-01', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Sotheby\'s', tsm:'Alex Ho', csa:'-', arr:73880, renewal:'2026-09-01', outlook:'Upsell', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 10, 2025 - GREEN - New experiment addition. Usage and users consistently going up. Approaching overages.' },
+  { account:'Speechify', tsm:'Alex Ho', csa:'-', arr:180555, renewal:'2027-01-01', outlook:'Flat', sentiment:'Yellow', stale:true, products:'', region:'Emerging Enterprise', comment:'Automatically reset to N/A due to stale sentiment score and no sentiment update in 104 days' },
+  { account:'St. Jude Children\'s Research Hospital', tsm:'Alex Ho', csa:'-', arr:30233, renewal:'2026-12-01', outlook:'Flat', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Wait till AR sets in October 1st. Work on engagement with anyone reachable at St. Jude.' },
+  { account:'Stadium Live Studios Inc.', tsm:'Alex Ho', csa:'-', arr:132406, renewal:'2027-06-01', outlook:'Upsell', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 10, 2025 - GREEN - Things going very well. Had upsell on Renewal. Volume and Usage good.' },
+  { account:'Swanson Health Products', tsm:'Alex Ho', csa:'-', arr:136597, renewal:'2028-01-01', outlook:'Upsell', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Usage is very good on the analytics blade. Currently evaluating Web Experiment in final stages.' },
+  { account:'TechSmith', tsm:'Alex Ho', csa:'-', arr:0, renewal:'2026-05-02', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'TeePublic', tsm:'Alex Ho', csa:'-', arr:243333, renewal:'2026-03-01', outlook:'Upsell', sentiment:'Green', stale:false, products:'', region:'Velocity', comment:'Matt projects slight uplift. 2 different teams using TeePublic & Redbubble.' },
+  { account:'The Ritz-Carlton Yacht Collection', tsm:'Alex Ho', csa:'-', arr:162687, renewal:'2028-04-01', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Trane Global', tsm:'Alex Ho', csa:'-', arr:118650, renewal:'2028-04-01', outlook:'Flat', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Usage is concerning. Just reached out about charts for cross regions.' },
+  { account:'Transit App', tsm:'Alex Ho', csa:'-', arr:135000, renewal:'2027-09-01', outlook:'Upsell', sentiment:'Yellow', stale:true, products:'', region:'Emerging Enterprise', comment:'Automatically reset to N/A due to stale sentiment score and no sentiment update in 104 days' },
+  { account:'Underdog Fantasy', tsm:'Alex Ho', csa:'-', arr:328950, renewal:'2028-03-01', outlook:'Upsell', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Renewing 75 Sentiment. 56% Projected EV (seasonal), 139 MAU. Gus and James were let go. Meeting Eamon next week.' },
+  { account:'Uniswap Labs', tsm:'Alex Ho', csa:'-', arr:268125, renewal:'2026-07-01', outlook:'Partial Churn', sentiment:'Red', stale:false, products:'', region:'Emerging Enterprise', comment:'Nov 06, 2025 - RED - 32% Projected EV, 63 MAU. Customer continues to be non-engaging.' },
+  { account:'Virtru', tsm:'Alex Ho', csa:'-', arr:155750, renewal:'2027-06-01', outlook:'Flat', sentiment:'Yellow', stale:true, products:'', region:'Emerging Enterprise', comment:'Automatically reset to N/A due to stale sentiment score and no sentiment update in 104 days' },
+  { account:'Visual Blasters', tsm:'Alex Ho', csa:'-', arr:116180, renewal:'2027-01-01', outlook:'Flat', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 10, 2025 - YELLOW - 25ish MAU, 22% volume projections on 6B per year. Not very responsive.' },
+  { account:'Vizient, Inc.', tsm:'Alex Ho', csa:'-', arr:290000, renewal:'2029-04-01', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Wattpad', tsm:'Alex Ho', csa:'-', arr:502247, renewal:'2027-04-01', outlook:'Upsell', sentiment:'Red', stale:false, products:'', region:'Emerging Enterprise', comment:'Nov 05, 2025 - RED - 40% Projected EV, 28 MAU. Main challenge: flat organization, new head of product Chelsea.' },
+  { account:'Wistia', tsm:'Alex Ho', csa:'-', arr:0, renewal:'2026-05-01', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Workiva', tsm:'Alex Ho', csa:'-', arr:116502, renewal:'2027-04-01', outlook:'Upsell', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 23, 2025 - YELLOW - 47% Projected EV, 151 MAU. Implementation successful. Stakeholders satisfied.' },
+  { account:'Zaxby\'s Franchising', tsm:'Alex Ho', csa:'-', arr:260163, renewal:'2027-04-01', outlook:'Upsell', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 23, 2025 - YELLOW - 78% Projected EV, 22 MAU. Cautiously positive, trending upward.' },
+  { account:'Zocdoc', tsm:'Alex Ho', csa:'-', arr:185760, renewal:'2027-02-01', outlook:'Flat', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 28, 2025 - GREEN - Purchased PS hours for Data foundation re-rollout. Working to get intro call set up.' },
+  { account:'1Password', tsm:'Ariana Henck', csa:'-', arr:241333, renewal:'2027-07-01', outlook:'Upsell', sentiment:'Green', stale:true, products:'', region:'Emerging Enterprise', comment:'Automatically reset to N/A due to stale sentiment score and no sentiment update in 104 days' },
+  { account:'A Place for Mom', tsm:'Ariana Henck', csa:'-', arr:152787, renewal:'2027-03-01', outlook:'Flat', sentiment:'Green', stale:true, products:'', region:'Emerging Enterprise', comment:'Automatically reset to N/A due to stale sentiment score and no sentiment update in 104 days' },
+  { account:'Alignable', tsm:'Ariana Henck', csa:'-', arr:151950, renewal:'2028-04-01', outlook:'Flat', sentiment:'Yellow', stale:true, products:'', region:'Emerging Enterprise', comment:'Automatically reset to N/A due to stale sentiment score and no sentiment update in 104 days' },
+  { account:'American Specialty Health', tsm:'Ariana Henck', csa:'-', arr:75000, renewal:'2026-11-01', outlook:'Flat', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 10, 2025 - YELLOW - Volume is low but user base consistently growing. Chart computes 4K+.' },
+  { account:'Appfire', tsm:'Ariana Henck', csa:'-', arr:233691, renewal:'2028-03-01', outlook:'Upsell', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 23, 2025 - GREEN - Renewing 80. 81 MAU. Zach owns the Amplitude relationship.' },
+  { account:'Avid', tsm:'Ariana Henck', csa:'-', arr:65940, renewal:'2027-07-01', outlook:'', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Currently in Implementation. Weekly syncs, things going well. No red flags.' },
+  { account:'Away Travel', tsm:'Ariana Henck', csa:'-', arr:178384, renewal:'2026-12-01', outlook:'Flat', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Adoption risk due to low EV usage. Reaching out to schedule check-in. AI Agents demo planned.' },
+  { account:'Ballys Corporation', tsm:'Ariana Henck', csa:'-', arr:57571, renewal:'2026-07-01', outlook:'Flat', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Currently going through Implementation. No major roadblocks. Could expand to very large deal.' },
+  { account:'Beasley Media Group', tsm:'Ariana Henck', csa:'-', arr:77200, renewal:'2025-02-01', outlook:'Full Churn', sentiment:'Abandoned', stale:false, products:'', region:'Emerging Enterprise', comment:'Full Churn - Abandoned.' },
+  { account:'Bitly', tsm:'Ariana Henck', csa:'-', arr:70000, renewal:'2027-01-01', outlook:'Upsell', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Smooth implementation. AI Agents Beta in October. Champion: Alex Ross.' },
+  { account:'Bunch Live', tsm:'Ariana Henck', csa:'-', arr:84322, renewal:'2025-03-01', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Campaign Monitor', tsm:'Ariana Henck', csa:'-', arr:82575, renewal:'2026-11-01', outlook:'Partial Churn', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Working with new PMs to enable platform. AI Agents interest.' },
+  { account:'Clay Software Intelligence', tsm:'Ariana Henck', csa:'-', arr:35200, renewal:'2027-05-01', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Former Amp PM is champion. $100M funding. AI agents beta.' },
+  { account:'Corel Corporation', tsm:'Ariana Henck', csa:'-', arr:192300, renewal:'2026-10-01', outlook:'Partial Churn', sentiment:'Green', stale:true, products:'', region:'Emerging Enterprise', comment:'Automatically reset to N/A due to stale sentiment score and no sentiment update in 104 days' },
+  { account:'Coveo', tsm:'Ariana Henck', csa:'-', arr:82625, renewal:'2027-05-01', outlook:'Flat', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Uptick in WAU recently. Volume 28% on 10M/mo quota. Use case discussion being set up.' },
+  { account:'Current', tsm:'Ariana Henck', csa:'-', arr:179000, renewal:'2026-12-01', outlook:'Upsell', sentiment:'-', stale:true, products:'', region:'Emerging Enterprise', comment:'Automatically reset to N/A due to stale sentiment score and no sentiment update in 104 days' },
+  { account:'D2L', tsm:'Ariana Henck', csa:'-', arr:45464, renewal:'2026-04-02', outlook:'Partial Churn', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Not much contact in past, not great usage and volume. Reaching out to find time on calendar.' },
+  { account:'DataRobot', tsm:'Ariana Henck', csa:'-', arr:142302, renewal:'2027-09-01', outlook:'Flat', sentiment:'Green', stale:true, products:'', region:'Emerging Enterprise', comment:'Automatically reset to N/A due to stale sentiment score and no sentiment update in 104 days' },
+  { account:'dbt Labs', tsm:'Ariana Henck', csa:'-', arr:287200, renewal:'2027-04-01', outlook:'Flat', sentiment:'Green', stale:true, products:'', region:'Emerging Enterprise', comment:'Automatically reset to N/A due to stale sentiment score and no sentiment update in 104 days' },
+  { account:'Dolly', tsm:'Ariana Henck', csa:'-', arr:36876, renewal:'2026-08-01', outlook:'Full Churn', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Full Churn outlook.' },
+  { account:'ecobee', tsm:'Ariana Henck', csa:'-', arr:360000, renewal:'2028-08-01', outlook:'Upsell', sentiment:'-', stale:true, products:'', region:'Emerging Enterprise', comment:'Automatically reset to N/A due to stale sentiment score and no sentiment update in 104 days' },
+  { account:'Fusion Worldwide', tsm:'Ariana Henck', csa:'-', arr:18000, renewal:'2027-02-01', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Global X', tsm:'Ariana Henck', csa:'-', arr:76450, renewal:'2029-04-01', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Go City', tsm:'Ariana Henck', csa:'-', arr:66492, renewal:'2026-11-01', outlook:'Upsell', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Healthy WAU. Can increase volume. Working to connect with team.' },
+  { account:'Grailed', tsm:'Ariana Henck', csa:'-', arr:252720, renewal:'2026-07-01', outlook:'Full Churn', sentiment:'Red', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 24, 2025 - RED - 65% EV pace; single-bladed; weak engagement; procurement friction. Full Churn.' },
+  { account:'Hand and Stone Massage', tsm:'Ariana Henck', csa:'-', arr:87500, renewal:'2027-10-01', outlook:'', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Adoption of Feature Flags and Experiment going very well. Monthly cadence.' },
+  { account:'Insulet Corporation', tsm:'Ariana Henck', csa:'-', arr:29500, renewal:'2026-06-01', outlook:'Upsell', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Targeting October for implementation start. Working through legal.' },
+  { account:'James Hardie Building Products', tsm:'Ariana Henck', csa:'-', arr:275000, renewal:'2027-01-01', outlook:'Flat', sentiment:'Green', stale:true, products:'', region:'Emerging Enterprise', comment:'Automatically reset to N/A due to stale sentiment score and no sentiment update in 104 days' },
+  { account:'Jellyfish', tsm:'Ariana Henck', csa:'-', arr:65900, renewal:'2028-02-01', outlook:'', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Jobber', tsm:'Ariana Henck', csa:'-', arr:164175, renewal:'2028-01-01', outlook:'Upsell', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 10, 2025 - GREEN - Great usage 70+ WAU. Projected 150% volume. Discussing overages.' },
+  { account:'M1 Finance', tsm:'Ariana Henck', csa:'-', arr:76500, renewal:'2027-12-01', outlook:'Partial Churn', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Re-engaged with new team. Talking about PS services. Conducted demo.' },
+  { account:'Maisonette World', tsm:'Ariana Henck', csa:'-', arr:19500, renewal:'2026-11-01', outlook:'Partial Churn', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 24, 2025 - YELLOW - CTO working on reduced $19K contract. 90% likely to keep.' },
+  { account:'mindbodygreen', tsm:'Ariana Henck', csa:'-', arr:80711, renewal:'2026-12-01', outlook:'Upsell', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Renewal discussion with Juan. Interested in Web Experiment. Possibly lowering volume.' },
+  { account:'Moongate', tsm:'Ariana Henck', csa:'-', arr:30500, renewal:'2027-03-01', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'OANDA Corporation', tsm:'Ariana Henck', csa:'-', arr:58000, renewal:'2027-01-01', outlook:'Flat', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'WAU on consistent rise. Working with Michal to introduce to more people.' },
+  { account:'onXmaps Inc.', tsm:'Ariana Henck', csa:'-', arr:399090, renewal:'2028-07-01', outlook:'Upsell', sentiment:'-', stale:true, products:'', region:'Emerging Enterprise', comment:'Automatically reset to N/A due to stale sentiment score and no sentiment update in 104 days' },
+  { account:'OpenSea', tsm:'Ariana Henck', csa:'-', arr:154300, renewal:'2028-01-01', outlook:'Flat', sentiment:'-', stale:true, products:'', region:'Emerging Enterprise', comment:'Automatically reset to N/A due to stale sentiment score and no sentiment update in 104 days' },
+  { account:'Paper Learning', tsm:'Ariana Henck', csa:'-', arr:13752, renewal:'2026-06-02', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'PetScreening', tsm:'Ariana Henck', csa:'-', arr:70000, renewal:'2026-12-01', outlook:'Upsell', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Team happy but needs enablement. Interested in AI agents. G&S demo planned.' },
+  { account:'Phreesia', tsm:'Ariana Henck', csa:'-', arr:63432, renewal:'2027-04-01', outlook:'Partial Churn', sentiment:'Red', stale:false, products:'', region:'Emerging Enterprise', comment:'Working on getting time to discuss new features. Stakeholders unresponsive.' },
+  { account:'Ramp', tsm:'Ariana Henck', csa:'-', arr:65485, renewal:'2027-02-01', outlook:'Upsell', sentiment:'Yellow', stale:true, products:'', region:'Emerging Enterprise', comment:'Automatically reset to N/A due to stale sentiment score and no sentiment update in 104 days' },
+  { account:'RiseScience', tsm:'Ariana Henck', csa:'-', arr:55000, renewal:'2028-06-01', outlook:'Upsell', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 10, 2025 - GREEN - Happy customer. 80%+ volume projection on 2B/year.' },
+  { account:'Roboflow', tsm:'Ariana Henck', csa:'-', arr:33750, renewal:'2025-08-01', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Slice Solutions', tsm:'Ariana Henck', csa:'-', arr:131000, renewal:'2026-10-01', outlook:'Flat', sentiment:'-', stale:true, products:'', region:'Emerging Enterprise', comment:'Automatically reset to N/A due to stale sentiment score and no sentiment update in 104 days' },
+  { account:'Slim Chickens', tsm:'Ariana Henck', csa:'-', arr:89742, renewal:'2029-06-01', outlook:'', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 10, 2025 - YELLOW - Currently in Implementation. CTO says things are good.' },
+  { account:'SmartBear', tsm:'Ariana Henck', csa:'-', arr:254405, renewal:'2027-04-01', outlook:'Upsell', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 23, 2025 - GREEN - Bi-weekly meetings. Working on other products. Interest in heatmaps and SR.' },
+  { account:'SupplyHouse.com', tsm:'Ariana Henck', csa:'-', arr:74000, renewal:'2028-01-01', outlook:'Flat', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'WAU consistently going up above 20+. Interest in Predictions functionality.' },
+  { account:'Tenable Network Security', tsm:'Ariana Henck', csa:'-', arr:123570, renewal:'2028-04-01', outlook:'Flat', sentiment:'Green', stale:true, products:'', region:'Emerging Enterprise', comment:'Automatically reset to N/A due to stale sentiment score and no sentiment update in 104 days' },
+  { account:'theSkimm', tsm:'Ariana Henck', csa:'-', arr:69984, renewal:'2025-05-01', outlook:'Full Churn', sentiment:'Red', stale:false, products:'', region:'Emerging Enterprise', comment:'Full Churn.' },
+  { account:'Thimble Insurance', tsm:'Ariana Henck', csa:'-', arr:27994, renewal:'2026-05-01', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'No sentiment. Renewal in 17 days.' },
+  { account:'TradeStation', tsm:'Ariana Henck', csa:'-', arr:165000, renewal:'2027-07-01', outlook:'Flat', sentiment:'Red', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 22, 2025 - GREEN - Org migration complete. Scheduling training and G&S implementation.' },
+  { account:'Trelica Limited', tsm:'Ariana Henck', csa:'-', arr:7500, renewal:'2027-01-01', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Unum', tsm:'Ariana Henck', csa:'-', arr:440508, renewal:'2027-01-01', outlook:'Upsell', sentiment:'Yellow', stale:true, products:'', region:'Emerging Enterprise', comment:'Automatically reset to N/A due to stale sentiment score and no sentiment update in 104 days' },
+  { account:'Waking Up', tsm:'Ariana Henck', csa:'-', arr:119746, renewal:'2026-07-01', outlook:'Flat', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 10, 2025 - YELLOW - 60% Volume for 100M/month. 30+ MAU. Chart computes great.' },
+  { account:'WeMod', tsm:'Ariana Henck', csa:'-', arr:91625, renewal:'2028-07-01', outlook:'Upsell', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Things are good. Self-sufficient since 3-year renewal. Sent accidental events, forgiving.' },
+  { account:'WW (formerly Weight Watchers)', tsm:'Ariana Henck', csa:'-', arr:439000, renewal:'2028-03-01', outlook:'Upsell', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 15, 2025 - YELLOW - Renewal 2026. Event-based pricing moving forward. CDP implementation upcoming.' },
+  { account:'6sense', tsm:'Mike Jackson', csa:'-', arr:62080, renewal:'2028-03-01', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Abridge AI', tsm:'Mike Jackson', csa:'-', arr:309000, renewal:'2026-10-01', outlook:'Flat', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 23, 2025 - YELLOW - 229% Projected EV, 73 MAU. Strong satisfaction but limited strategic engagement from product team.' },
+  { account:'Apptegy', tsm:'Mike Jackson', csa:'-', arr:193000, renewal:'2028-03-01', outlook:'Upsell', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Renewing 65. Highly engaged team. 257% EV (seasonal). MAUs increasing.' },
+  { account:'Ashby', tsm:'Mike Jackson', csa:'-', arr:35427, renewal:'2026-06-01', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'No outlook or sentiment. Renewal in 48 days.' },
+  { account:'Bark', tsm:'Mike Jackson', csa:'-', arr:168800, renewal:'2027-12-01', outlook:'Upsell', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 10, 2025 - YELLOW - Good usage, MAU in good spot. Projecting overages. Volume discussion with EB.' },
+  { account:'Diligent', tsm:'Mike Jackson', csa:'-', arr:40000, renewal:'2026-06-01', outlook:'Flat', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Still in implementation. May fully replace Pendo.' },
+  { account:'Double Good', tsm:'Mike Jackson', csa:'-', arr:136000, renewal:'2027-12-01', outlook:'Partial Churn', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Renewing 60. VP satisfied but acknowledges gaps. Went with Statsig for Feature Experimentation.' },
+  { account:'FitNow (Lose it!)', tsm:'Mike Jackson', csa:'-', arr:127500, renewal:'2026-10-01', outlook:'Flat', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Nov 06, 2025 - YELLOW - 127% Projected EV, 32 MAU. Auto-renewing. Paul introducing EveryDay Health team.' },
+  { account:'Greenhouse Software', tsm:'Mike Jackson', csa:'-', arr:183333, renewal:'2028-10-01', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Guideline', tsm:'Mike Jackson', csa:'-', arr:54500, renewal:'2026-11-01', outlook:'Flat', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Moderate usage. Just acquired by Gusto. Getting meeting on books with Glenn.' },
+  { account:'Gusto', tsm:'Mike Jackson', csa:'-', arr:283813, renewal:'2026-09-01', outlook:'Flat', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 16, 2025 - YELLOW - Stable renewal but adoption slowed due to tech debt and messy taxonomy.' },
+  { account:'LifeChurch', tsm:'Mike Jackson', csa:'-', arr:405000, renewal:'2027-01-01', outlook:'Upsell', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Renewing 70. 114% Projected EV, 135 MAU. Monthly syncs and bi-weekly office hours. QBR planned.' },
+  { account:'Magic School Inc.', tsm:'Mike Jackson', csa:'-', arr:135000, renewal:'2027-03-01', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Origami Risk LLC', tsm:'Mike Jackson', csa:'-', arr:68333, renewal:'2027-12-31', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Outreach.io', tsm:'Mike Jackson', csa:'-', arr:72320, renewal:'2027-01-01', outlook:'Upsell', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Nov 06, 2025 - YELLOW - 75% Projected EV, 56 MAU. AI Feedback and Agents demo held.' },
+  { account:'PAR Technology', tsm:'Mike Jackson', csa:'-', arr:58267, renewal:'2027-11-01', outlook:'Flat', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Account moved from CommandAI. In implementation, deprioritized due to resources. Auto-renew.' },
+  { account:'Pegasystems', tsm:'Mike Jackson', csa:'-', arr:67000, renewal:'2027-01-01', outlook:'Flat', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Working to address NPS comments. Getting time with Oliver and EB.' },
+  { account:'Praia Health', tsm:'Mike Jackson', csa:'-', arr:138567, renewal:'2027-06-01', outlook:'Flat', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Nov 13, 2025 - YELLOW - Live with Analytics and Feature Flags. Need to schedule Q1 QBR.' },
+  { account:'Providence Health', tsm:'Mike Jackson', csa:'-', arr:270830, renewal:'2027-01-01', outlook:'Full Churn', sentiment:'Red', stale:false, products:'', region:'Emerging Enterprise', comment:'Nov 13, 2025 - YELLOW - Recent reorgs and dismantling of DIG. EBR in Q1 with Lisa Mason.' },
+  { account:'Providence Health Plan', tsm:'Mike Jackson', csa:'-', arr:92700, renewal:'2027-04-01', outlook:'Flat', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Budget/bandwidth constraints. POC to justify additional spend. Enrollment portal not yet instrumented.' },
+  { account:'RedShelf', tsm:'Mike Jackson', csa:'-', arr:50000, renewal:'2026-10-01', outlook:'Flat', sentiment:'Red', stale:false, products:'', region:'Emerging Enterprise', comment:'Not great usage. Trying to reach out but no reply. VP of product outreach attempted.' },
+  { account:'Scooter\'s Coffee', tsm:'Mike Jackson', csa:'-', arr:128625, renewal:'2026-01-01', outlook:'Flat', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Met with Anne end of July. Slow rollout. Renewal discussions underway.' },
+  { account:'SimpliSafe', tsm:'Mike Jackson', csa:'-', arr:289052, renewal:'2027-04-01', outlook:'Upsell', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 23, 2025 - YELLOW - Deeply embedded with Analytics and Experimentation. Scott leaving but team committed.' },
+  { account:'Sonder', tsm:'Mike Jackson', csa:'-', arr:71800, renewal:'2026-02-01', outlook:'Full Churn', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Oct 28, 2025 - GREEN - Very good usage and adoption. EB interested in Tech Consolidation. Looking at upsell/multi-year.' },
+  { account:'Stack Overflow', tsm:'Mike Jackson', csa:'-', arr:139500, renewal:'2027-04-01', outlook:'Upsell', sentiment:'Yellow', stale:false, products:'', region:'Emerging Enterprise', comment:'Renewing 50. 82% Projected EV, 42 MAU. Macro business challenge from AI. Multi-year push.' },
+  { account:'Trintech', tsm:'Mike Jackson', csa:'-', arr:201721, renewal:'2028-06-01', outlook:'', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'' },
+  { account:'Whitepages', tsm:'Mike Jackson', csa:'-', arr:127595, renewal:'2027-10-01', outlook:'Flat', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Strong partnership. Just signed 2-year renewal. Strong adoption and utilization.' },
+  { account:'WHOOP', tsm:'Mike Jackson', csa:'-', arr:1363450, renewal:'2028-01-01', outlook:'Upsell', sentiment:'-', stale:false, products:'', region:'Emerging Enterprise', comment:'Nov 05, 2025 - GREEN - Renewing 80. 216% EV, 226 MAU. Java SDK issue being resolved.' },
+  { account:'Young Living', tsm:'Mike Jackson', csa:'-', arr:187247, renewal:'2029-01-01', outlook:'Flat', sentiment:'Green', stale:false, products:'', region:'Emerging Enterprise', comment:'Shopify app + Amplitude instrumented. A/B testing in market. Convention access use case delivered.' }
+];
+
+// ===== TSM STATE =====
+let tsmSentF = 'All', tsmTSMF = 'All', tsmOutlookF = 'All', tsmSortKey = null, tsmSortDir = 1, tsmCardF = null;
+
+function tsmSentFilter(v) {
+  tsmSentF = v;
+  document.querySelectorAll('[id^="tsm-sent-"]').forEach(b => b.classList.remove('active'));
+  document.getElementById('tsm-sent-' + v).classList.add('active');
+  renderTSM();
+}
+function tsmTSMFilter(v) {
+  tsmTSMF = v;
+  document.querySelectorAll('[id^="tsm-tsm-"]').forEach(b => b.classList.remove('active'));
+  const key = v === 'All' ? 'All' : v === 'Alex Ho' ? 'Alex' : v === 'Ariana Henck' ? 'Ariana' : 'Mike';
+  document.getElementById('tsm-tsm-' + key).classList.add('active');
+  renderTSM();
+}
+function tsmOutlookFilter(v) {
+  tsmOutlookF = v;
+  document.querySelectorAll('[id^="tsm-out-"]').forEach(b => b.classList.remove('active'));
+  document.getElementById('tsm-out-' + v).classList.add('active');
+  renderTSM();
+}
+function sortTSM(key) {
+  if (tsmSortKey === key) tsmSortDir *= -1; else { tsmSortKey = key; tsmSortDir = 1; }
+  renderTSM();
+}
+
+function tsmDays(r) { return r.renewal ? Math.round((new Date(r.renewal) - TODAY) / 86400000) : null; }
+
+function sentPill(s, stale) {
+  if (stale && (s === '-' || s === 'Unknown' || s === 'Green' || s === 'Yellow')) {
+    return `<span class="pill gray">⏰ Stale</span>`;
+  }
+  if (s === 'Red') return `<span class="pill red">🔴 Red</span>`;
+  if (s === 'Yellow') return `<span class="pill yellow">🟡 Yellow</span>`;
+  if (s === 'Green') return `<span class="pill green">🟢 Green</span>`;
+  return `<span class="pill gray">— ${s||'?'}</span>`;
+}
+
+function filterTSM() {
+  const q = (document.getElementById('tsm-search')?.value || '').toLowerCase();
+  return TSM_DATA.filter(r => {
+    if (tsmTSMF !== 'All' && r.tsm !== tsmTSMF) return false;
+    if (tsmSentF !== 'All') {
+      if (tsmSentF === 'Stale' && !r.stale) return false;
+      if (tsmSentF !== 'Stale' && r.sentiment !== tsmSentF) return false;
+    }
+    if (tsmOutlookF !== 'All') {
+      if (tsmOutlookF === 'Churn' && !r.outlook.includes('Churn')) return false;
+      if (tsmOutlookF !== 'Churn' && r.outlook !== tsmOutlookF) return false;
+    }
+    if (q && !JSON.stringify(r).toLowerCase().includes(q)) return false;
+    if (tsmCardF) {
+      const d = tsmDays(r);
+      if (tsmCardF === 'red'    && r.sentiment !== 'Red') return false;
+      if (tsmCardF === 'yellow' && !(r.sentiment === 'Yellow' && !r.stale)) return false;
+      if (tsmCardF === 'green'  && !(r.sentiment === 'Green'  && !r.stale)) return false;
+      if (tsmCardF === 'stale'  && !r.stale) return false;
+      if (tsmCardF === 'urgent' && !(d !== null && d >= 0 && d <= 90)) return false;
+      if (tsmCardF === 'past'   && !(d !== null && d < 0)) return false;
+      if (tsmCardF === 'churn'  && !(r.outlook && r.outlook.includes('Churn'))) return false;
+      if (tsmCardF === 'upsell' && r.outlook !== 'Upsell') return false;
+    }
+    return true;
+  });
+}
+
+function filterTSMBase() {
+  const q = (document.getElementById('tsm-search')?.value || '').toLowerCase();
+  return TSM_DATA.filter(r => {
+    if (tsmTSMF !== 'All' && r.tsm !== tsmTSMF) return false;
+    if (tsmSentF !== 'All') {
+      if (tsmSentF === 'Stale' && !r.stale) return false;
+      if (tsmSentF !== 'Stale' && r.sentiment !== tsmSentF) return false;
+    }
+    if (tsmOutlookF !== 'All') {
+      if (tsmOutlookF === 'Churn' && !r.outlook.includes('Churn')) return false;
+      if (tsmOutlookF !== 'Churn' && r.outlook !== tsmOutlookF) return false;
+    }
+    if (q && !JSON.stringify(r).toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+function tsmCardFilter(type) {
+  // Toggle off if same card clicked again
+  tsmCardF = (tsmCardF === type) ? null : type;
+  renderTSM();
+  if (tsmCardF) {
+    // Scroll table into view
+    const el = document.getElementById('tsm-tbody');
+    if (el) el.closest('table').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+function renderTSM() {
+  let rows = filterTSM();
+  if (tsmSortKey) {
+    rows = [...rows].sort((a, b) => {
+      let av, bv;
+      if (tsmSortKey === 'days') { av = tsmDays(a) ?? 99999; bv = tsmDays(b) ?? 99999; }
+      else if (tsmSortKey === 'arr') { av = a.arr; bv = b.arr; }
+      else if (tsmSortKey === 'renewal') { av = a.renewal||'9999'; bv = b.renewal||'9999'; }
+      else { av = a[tsmSortKey]||''; bv = b[tsmSortKey]||''; }
+      if (typeof av === 'string') return av.localeCompare(bv) * tsmSortDir;
+      return (av - bv) * tsmSortDir;
+    });
+  }
+
+  const tbody = document.getElementById('tsm-tbody');
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="11" class="empty-state">No accounts match filters.</td></tr>'; return; }
+
+  tbody.innerHTML = rows.map(r => {
+    const d = tsmDays(r);
+    const isPast = d !== null && d < 0;
+    const isUrgent = d !== null && d >= 0 && d <= 90;
+    return `<tr${isPast ? ' style="background:rgba(239,83,80,0.04)"' : ''}>
+      <td><div class="account-name">${r.account}</div></td>
+      <td style="font-size:12px">${r.tsm}</td>
+      <td style="font-size:11px;color:var(--text-muted)">${r.csa && r.csa !== '-' ? r.csa : '—'}</td>
+      <td>${sentPill(r.sentiment, r.stale)}</td>
+      <td style="font-weight:600">${fmtARR(r.arr)}</td>
+      <td style="font-size:11px;color:var(--text-muted)">${r.renewal ? r.renewal.slice(0,7) : '—'}</td>
+      <td>${isPast ? `<span class="ren-badge ren-red">${d}d 🚨</span>` : renBadge(d)}</td>
+      <td>${outlookTag(r.outlook)}</td>
+      <td style="font-size:10px;color:var(--text-muted);max-width:130px">${r.products || '—'}</td>
+      <td style="font-size:10px;color:var(--text-muted)">${(r.region||'').replace('AMER - ','')}</td>
+      <td class="comments-cell">${r.comment}</td>
+    </tr>`;
+  }).join('');
+
+  renderTSMStats(filterTSMBase(), rows.length);
+}
+
+function renderTSMStats(baseRows, filteredCount) {
+  const totalARR = baseRows.reduce((s, r) => s + r.arr, 0);
+  const reds = baseRows.filter(r => r.sentiment === 'Red').length;
+  const yellows = baseRows.filter(r => r.sentiment === 'Yellow' && !r.stale).length;
+  const greens = baseRows.filter(r => r.sentiment === 'Green' && !r.stale).length;
+  const stale = baseRows.filter(r => r.stale).length;
+  const urgent = baseRows.filter(r => { const d = tsmDays(r); return d !== null && d >= 0 && d <= 90; }).length;
+  const pastDue = baseRows.filter(r => { const d = tsmDays(r); return d !== null && d < 0; }).length;
+  const anyChurn = baseRows.filter(r => r.outlook && r.outlook.includes('Churn')).length;
+  const upsell = baseRows.filter(r => r.outlook === 'Upsell').length;
+
+  const cardCls = k => `stat-card clickable${tsmCardF===k?' card-active':''}`;
+  document.getElementById('tsm-stats').innerHTML = `
+    <div class="stat-card" onclick="tsmCardFilter(null)" style="cursor:default"><div class="label">Accounts (filtered)</div><div class="value">${filteredCount}</div><div class="sub">of ${baseRows.length} base</div></div>
+    <div class="stat-card" onclick="tsmCardFilter(null)" style="cursor:default"><div class="label">Total ARR</div><div class="value">${fmtARR(totalARR)}</div></div>
+    <div class="${cardCls('red')}" onclick="tsmCardFilter('red')"><div class="label">🔴 Red Sentiment</div><div class="value" style="color:var(--red)">${reds}</div><div class="sub">click to filter</div></div>
+    <div class="${cardCls('yellow')}" onclick="tsmCardFilter('yellow')"><div class="label">🟡 Yellow Sentiment</div><div class="value" style="color:var(--yellow)">${yellows}</div><div class="sub">click to filter</div></div>
+    <div class="${cardCls('green')}" onclick="tsmCardFilter('green')"><div class="label">🟢 Green Sentiment</div><div class="value" style="color:var(--green)">${greens}</div><div class="sub">click to filter</div></div>
+    <div class="${cardCls('stale')}" onclick="tsmCardFilter('stale')"><div class="label">⏰ Stale Sentiment</div><div class="value" style="color:var(--text-muted)">${stale}</div><div class="sub">104+ days · click to filter</div></div>
+    <div class="${cardCls('urgent')}" onclick="tsmCardFilter('urgent')"><div class="label">🚨 Urgent Renewals</div><div class="value" style="color:var(--red)">${urgent}</div><div class="sub">≤90 days · click to filter</div></div>
+    <div class="${cardCls('past')}" onclick="tsmCardFilter('past')"><div class="label">Past Due</div><div class="value" style="color:var(--red)">${pastDue}</div><div class="sub">click to filter</div></div>
+    <div class="${cardCls('churn')}" onclick="tsmCardFilter('churn')"><div class="label">⚠ Churn Risk</div><div class="value" style="color:var(--yellow)">${anyChurn}</div><div class="sub">click to filter</div></div>
+    <div class="${cardCls('upsell')}" onclick="tsmCardFilter('upsell')"><div class="label">⬆ Upsell Outlook</div><div class="value" style="color:var(--green)">${upsell}</div><div class="sub">click to filter</div></div>
+  `;
+}
+
+function renderTSMAlerts() {
+  const alerts = [];
+
+  // Past due
+  const past = TSM_DATA.filter(r => { const d = tsmDays(r); return d !== null && d < 0; });
+  if (past.length) alerts.push({ type:'red', title:`🚨 ${past.length} Past-Due Renewals — Confirm Status Now`, body: past.map(r => `${r.account} — ${tsmDays(r)}d overdue, $${Math.round(r.arr/1000)}K, Outlook: ${r.outlook||'—'}`).join('\n') });
+
+  // Urgent within 90d
+  const urgent = TSM_DATA.filter(r => { const d = tsmDays(r); return d !== null && d >= 0 && d <= 90; });
+  if (urgent.length) alerts.push({ type:'red', title:`🔴 ${urgent.length} Renewals Within 90 Days`, body: urgent.sort((a,b)=>tsmDays(a)-tsmDays(b)).map(r => `${r.account} — ${tsmDays(r)}d, $${Math.round(r.arr/1000)}K, Sentiment: ${r.sentiment}, Outlook: ${r.outlook||'—'}`).join('\n') });
+
+  // Full churn
+  const fullChurn = TSM_DATA.filter(r => r.outlook === 'Full Churn');
+  if (fullChurn.length) alerts.push({ type:'red', title:`☠️ ${fullChurn.length} Full Churn Forecast`, body: fullChurn.map(r => `${r.account} — $${Math.round(r.arr/1000)}K ARR, renewal ${r.renewal}, Sentiment: ${r.sentiment}`).join('\n') });
+
+  // Red accounts
+  const reds = TSM_DATA.filter(r => r.sentiment === 'Red');
+  if (reds.length) alerts.push({ type:'red', title:`🔴 ${reds.length} Red Sentiment Accounts`, body: reds.map(r=>`${r.account} — $${Math.round(r.arr/1000)}K, renewal ${r.renewal}, Outlook: ${r.outlook||'—'}`).join('\n') });
+
+  // Stale sentiments
+  const stale = TSM_DATA.filter(r => r.stale);
+  if (stale.length) alerts.push({ type:'yellow', title:`⏰ ${stale.length} Stale Sentiments (104+ days, auto-reset)`, body:'These accounts have not had a sentiment update in 3+ months:\n' + stale.map(r=>`${r.account} — $${Math.round(r.arr/1000)}K`).join('\n') });
+
+  document.getElementById('tsm-alerts').innerHTML = alerts.map(a =>
+    `<div class="alert-card ${a.type}"><div class="alert-title">${a.title}</div><div class="alert-body" style="white-space:pre-line">${a.body}</div></div>`
+  ).join('');
+}
+
+// ===== STATE =====
+let psStatusF = 'Active', psTypeF = 'All', psHealthF = 'All';
+let acctOutlookF = 'All', acctHealthF = 'All';
+let psSortKey = null, psSortDir = 1;
+let acctSortKey = null, acctSortDir = 1;
+
+// ===== TAB SWITCH =====
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  const idx = {ps:1, accounts:2, tsm:3, exec:4}[tab] || 1;
+  document.querySelector(`.tab:nth-child(${idx})`).classList.add('active');
+  const panelId = {ps:'tab-ps', accounts:'tab-accounts', tsm:'tab-tsm', exec:'tab-exec'}[tab];
+  document.getElementById(panelId).classList.add('active');
+}
+
+// ===== FILTER SETTERS =====
+function psStatusFilter(v) {
+  psStatusF = v;
+  document.querySelectorAll('[id^="ps-status-"]').forEach(b => b.classList.remove('active'));
+  document.getElementById('ps-status-' + v).classList.add('active');
+  renderPS();
+}
+function psTypeFilter(v) {
+  psTypeF = v;
+  document.querySelectorAll('[id^="ps-type-"]').forEach(b => b.classList.remove('active'));
+  document.getElementById('ps-type-' + v).classList.add('active');
+  renderPS();
+}
+function psHealthFilter(v) {
+  psHealthF = v;
+  document.querySelectorAll('[id^="ps-health-"]').forEach(b => b.classList.remove('active'));
+  document.getElementById('ps-health-' + v).classList.add('active');
+  renderPS();
+}
+function acctOutlookFilter(v) {
+  acctOutlookF = v;
+  document.querySelectorAll('[id^="acct-outlook-"]').forEach(b => b.classList.remove('active'));
+  document.getElementById('acct-outlook-' + v).classList.add('active');
+  renderAccounts();
+}
+function acctHealthFilter(v) {
+  acctHealthF = v;
+  document.querySelectorAll('[id^="acct-health-"]').forEach(b => b.classList.remove('active'));
+  document.getElementById('acct-health-' + v).classList.add('active');
+  renderAccounts();
+}
+
+// ===== SORT =====
+function sortPS(key) {
+  if (psSortKey === key) psSortDir *= -1;
+  else { psSortKey = key; psSortDir = 1; }
+  document.querySelectorAll('#tab-ps th').forEach(th => th.classList.remove('sorted'));
+  renderPS();
+}
+function sortAccts(key) {
+  if (acctSortKey === key) acctSortDir *= -1;
+  else { acctSortKey = key; acctSortDir = 1; }
+  renderAccounts();
+}
+
+function getVal(row, key) {
+  const map = { account: 'account', tsmcsa: 'tsmcsa', csm: 'csm', type: 'type', health: 'healthScore', usage: 'usageColor', vol: 'vol', mau: 'mau', arr: 'arr', pct: 'pct', start: 'start', due: 'due', renewal: 'renewal', renewal_outlook: 'renewalOutlook', days: r => daysTo(r.renewal), arr_outlook: 'renewalOutlook' };
+  const v = map[key];
+  if (typeof v === 'function') return v(row);
+  return row[v];
+}
+
+// ===== FILTER PS DATA =====
+function filterPS() {
+  const q = (document.getElementById('ps-search')?.value || '').toLowerCase();
+  return PS_DATA.filter(r => {
+    if (psStatusF !== 'All' && r.status !== psStatusF) return false;
+    if (psTypeF === 'PSP' && !isPSP(r.type)) return false;
+    if (psTypeF === 'NonPSP' && isPSP(r.type)) return false;
+    if (psHealthF !== 'All' && r.healthColor !== psHealthF) return false;
+    if (q && !JSON.stringify(r).toLowerCase().includes(q)) return false;
+    if (tsmCardF) {
+      const d = tsmDays(r);
+      if (tsmCardF === 'red'    && r.sentiment !== 'Red') return false;
+      if (tsmCardF === 'yellow' && !(r.sentiment === 'Yellow' && !r.stale)) return false;
+      if (tsmCardF === 'green'  && !(r.sentiment === 'Green'  && !r.stale)) return false;
+      if (tsmCardF === 'stale'  && !r.stale) return false;
+      if (tsmCardF === 'urgent' && !(d !== null && d >= 0 && d <= 90)) return false;
+      if (tsmCardF === 'past'   && !(d !== null && d < 0)) return false;
+      if (tsmCardF === 'churn'  && !(r.outlook && r.outlook.includes('Churn'))) return false;
+      if (tsmCardF === 'upsell' && r.outlook !== 'Upsell') return false;
+    }
+    return true;
+  });
+}
+
+// ===== RENDER PS =====
+function renderPS() {
+  let rows = filterPS();
+  if (psSortKey) {
+    rows = [...rows].sort((a, b) => {
+      let av = getVal(a, psSortKey), bv = getVal(b, psSortKey);
+      if (av === null || av === undefined) av = psSortDir > 0 ? Infinity : -Infinity;
+      if (bv === null || bv === undefined) bv = psSortDir > 0 ? Infinity : -Infinity;
+      if (typeof av === 'string') return av.localeCompare(bv) * psSortDir;
+      return (av - bv) * psSortDir;
+    });
+  }
+
+  const tbody = document.getElementById('ps-tbody');
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="13" class="empty-state">No projects match current filters.</td></tr>'; return; }
+
+  tbody.innerHTML = rows.map(r => {
+    const days = daysTo(r.renewal);
+    const overdue = r.due && daysTo(r.due) < 0 && r.pct < 100;
+    return `<tr class="${r.status === 'Closed' ? 'dimmed' : ''}">
+      <td><div class="account-name">${r.account}</div><div class="org-id">${r.orgId || '—'}</div></td>
+      <td>${r.tsmcsa}</td>
+      <td><span style="font-size:11px;color:var(--text-muted)">${r.type}</span></td>
+      <td>${healthPill(r.healthColor, r.healthScore)}</td>
+      <td>${usagePill(r.usageColor)}</td>
+      <td>${volDisplay(r.vol)}</td>
+      <td>${r.mau ?? '—'}</td>
+      <td style="font-weight:600">${fmtARR(r.arr)}</td>
+      <td>${r.pct}%${overdue ? '<span class="overdue-tag">OVERDUE</span>' : ''}</td>
+      <td style="font-size:11px;color:var(--text-muted)">${fmtDate(r.start)}</td>
+      <td style="font-size:11px;color:var(--text-muted)">${fmtDate(r.due)}${overdue ? '<span class="overdue-tag">!</span>' : ''}</td>
+      <td>${renBadge(days)}</td>
+      <td class="comments-cell">${r.comments}</td>
+    </tr>`;
+  }).join('');
+
+  renderPSStats(rows);
+  renderPSAlerts();
+}
+
+// ===== PS STATS =====
+function renderPSStats(rows) {
+  const totalARR = [...new Set(rows.map(r => r.account))].map(a => rows.find(r => r.account === a)?.arr || 0).reduce((s, v) => s + v, 0);
+  const reds = rows.filter(r => r.healthColor === 'Red').length;
+  const overdue = rows.filter(r => r.due && daysTo(r.due) < 0 && r.pct < 100).length;
+
+  document.getElementById('ps-stats').innerHTML = `
+    <div class="stat-card"><div class="label">Active Projects</div><div class="value">${rows.length}</div></div>
+    <div class="stat-card"><div class="label">Total ARR (dedupe)</div><div class="value">${fmtARR(totalARR)}</div></div>
+    <div class="stat-card"><div class="label">Red Health</div><div class="value" style="color:var(--red)">${reds}</div><div class="sub">accounts</div></div>
+    <div class="stat-card"><div class="label">Overdue Projects</div><div class="value" style="color:var(--yellow)">${overdue}</div></div>
+    <div class="stat-card"><div class="label">Zero Usage</div><div class="value" style="color:var(--red)">${rows.filter(r => !r.vol || r.vol === 0).length}</div><div class="sub">accounts</div></div>
+    <div class="stat-card"><div class="label">Overage (>120%)</div><div class="value" style="color:var(--yellow)">${rows.filter(r => r.vol > 120).length}</div><div class="sub">accounts</div></div>
+  `;
+}
+
+function renderPSAlerts() {
+  const alerts = [];
+  const urgent = PS_DATA.filter(r => r.healthColor === 'Red' && r.arr > 500000);
+  if (urgent.length) alerts.push({ type: 'red', title: '🚨 High-ARR Red Health Accounts', body: urgent.map(r => `${r.account} (${fmtARR(r.arr)}) — Score: ${r.healthScore}`).join('\n') });
+
+  const overdues = PS_DATA.filter(r => r.status === 'Active' && r.due && daysTo(r.due) < 0 && r.pct < 100);
+  if (overdues.length) alerts.push({ type: 'yellow', title: `⚠️ ${overdues.length} Overdue Projects`, body: overdues.map(r => `${r.account} — Due ${fmtDate(r.due)}, ${r.pct}% complete`).join('\n') });
+
+  const zeroUsage = PS_DATA.filter(r => r.vol === 0);
+  if (zeroUsage.length) alerts.push({ type: 'red', title: '🔴 Zero Usage Accounts', body: zeroUsage.map(r => `${r.account} — ${fmtARR(r.arr)}, ${r.mau} MAU`).join('\n') });
+
+  document.getElementById('ps-alerts').innerHTML = alerts.map(a =>
+    `<div class="alert-card ${a.type}"><div class="alert-title">${a.title}</div><div class="alert-body" style="white-space:pre-line">${a.body}</div></div>`
+  ).join('');
+}
+
+// ===== FILTER ACCOUNTS =====
+function filterAccounts() {
+  const q = (document.getElementById('acct-search')?.value || '').toLowerCase();
+  return ACCT_DATA.filter(r => {
+    if (acctHealthF !== 'All' && r.healthColor !== acctHealthF) return false;
+    if (acctOutlookF !== 'All') {
+      const o = (r.renewalOutlook || '').toLowerCase();
+      if (acctOutlookF === 'Growth' && !o.includes('upsell')) return false;
+      if (acctOutlookF === 'Retain' && !o.includes('flat')) return false;
+      if (acctOutlookF === 'Risk' && !o.includes('churn')) return false;
+    }
+    if (q && !JSON.stringify(r).toLowerCase().includes(q)) return false;
+    if (tsmCardF) {
+      const d = tsmDays(r);
+      if (tsmCardF === 'red'    && r.sentiment !== 'Red') return false;
+      if (tsmCardF === 'yellow' && !(r.sentiment === 'Yellow' && !r.stale)) return false;
+      if (tsmCardF === 'green'  && !(r.sentiment === 'Green'  && !r.stale)) return false;
+      if (tsmCardF === 'stale'  && !r.stale) return false;
+      if (tsmCardF === 'urgent' && !(d !== null && d >= 0 && d <= 90)) return false;
+      if (tsmCardF === 'past'   && !(d !== null && d < 0)) return false;
+      if (tsmCardF === 'churn'  && !(r.outlook && r.outlook.includes('Churn'))) return false;
+      if (tsmCardF === 'upsell' && r.outlook !== 'Upsell') return false;
+    }
+    return true;
+  });
+}
+
+// ===== RENDER ACCOUNTS =====
+function renderAccounts() {
+  let rows = filterAccounts();
+  if (acctSortKey) {
+    rows = [...rows].sort((a, b) => {
+      let av = getVal(a, acctSortKey), bv = getVal(b, acctSortKey);
+      if (av === null || av === undefined) av = acctSortDir > 0 ? Infinity : -Infinity;
+      if (bv === null || bv === undefined) bv = acctSortDir > 0 ? Infinity : -Infinity;
+      if (typeof av === 'string') return av.localeCompare(bv) * acctSortDir;
+      return (av - bv) * acctSortDir;
+    });
+  }
+
+  const tbody = document.getElementById('acct-tbody');
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="12" class="empty-state">No accounts match current filters.</td></tr>'; return; }
+
+  tbody.innerHTML = rows.map(r => {
+    const days = daysTo(r.renewal);
+    return `<tr>
+      <td><div class="account-name">${r.account}</div></td>
+      <td style="font-size:12px">${r.csm}</td>
+      <td>${healthPill(r.healthColor, r.healthScore)}</td>
+      <td>${usagePill(r.usageColor)}</td>
+      <td>${volDisplay(r.vol)}</td>
+      <td>${r.mau ?? '—'}</td>
+      <td style="font-weight:600">${fmtARR(r.arr)}</td>
+      <td>${outlookTag(r.renewalOutlook)}</td>
+      <td>${renBadge(days)}</td>
+      <td>${arrOutlookTag(r.renewalOutlook)}</td>
+      <td style="font-size:11px;color:var(--text-muted)">${r.orgId}</td>
+      <td class="comments-cell">${r.comments}</td>
+    </tr>`;
+  }).join('');
+
+  renderAcctStats(rows);
+}
+
+function renderAcctStats(rows) {
+  const totalARR = rows.reduce((s, r) => s + (r.arr || 0), 0);
+  const growth = rows.filter(r => (r.renewalOutlook||'').toLowerCase().includes('upsell')).length;
+  const risk = rows.filter(r => (r.renewalOutlook||'').toLowerCase().includes('churn')).length;
+  const retain = rows.filter(r => (r.renewalOutlook||'').toLowerCase().includes('flat')).length;
+  const reds = rows.filter(r => r.healthColor === 'Red').length;
+  const greens = rows.filter(r => r.healthColor === 'Green').length;
+  const urgentRenewals = rows.filter(r => { const d = daysTo(r.renewal); return d !== null && d <= 90 && d >= 0; }).length;
+
+  document.getElementById('acct-stats').innerHTML = `
+    <div class="stat-card"><div class="label">Accounts</div><div class="value">${rows.length}</div></div>
+    <div class="stat-card"><div class="label">Total ARR</div><div class="value">${fmtARR(totalARR)}</div></div>
+    <div class="stat-card"><div class="label">Growth</div><div class="value" style="color:var(--green)">${growth}</div><div class="sub">upsell outlook</div></div>
+    <div class="stat-card"><div class="label">Retain</div><div class="value" style="color:var(--accent2)">${retain}</div><div class="sub">flat outlook</div></div>
+    <div class="stat-card"><div class="label">Churn Risk</div><div class="value" style="color:var(--red)">${risk}</div><div class="sub">full/partial churn</div></div>
+    <div class="stat-card"><div class="label">Red Health</div><div class="value" style="color:var(--red)">${reds}</div></div>
+    <div class="stat-card"><div class="label">Green Health</div><div class="value" style="color:var(--green)">${greens}</div></div>
+    <div class="stat-card"><div class="label">Urgent Renewals</div><div class="value" style="color:var(--red)">${urgentRenewals}</div><div class="sub">within 90 days</div></div>
+  `;
+}
+
+// ===== EXEC SUMMARY =====
+function renderExec() {
+  const summary = `📊 EE East/Central Weekly Update — April 14, 2026
+Data sources: Salesforce Mavenlink (PS Projects) + EE Account Report (live, 50/169 accounts A–F) + Granola meeting notes
+
+HEADLINE
+9 active PS projects ($3.9M ARR). Live TSM report (A–F window) surfaces 25 Alex Ho transition accounts ($4.2M ARR needing TSM assignment), 5 urgent renewals within 90 days, 2 past-due renewals, and 14 stale sentiments. Red health + churn risk concentrated in Calendly, Brinks, and the full-book signals flagged last week.
+
+—————————————————————————————
+🆕 NEW SIGNALS FROM LIVE REPORT (A–F, 50/169 accounts)
+—————————————————————————————
+
+• 25 accounts still assigned to Alex Ho as TSM ($4.2M ARR in this A–F slice alone). Full book has 169 accounts — transition load is materially larger. Top >$100K unassigned: Bentley ($1.04M), DigitalOcean ($501K), TeePublic ($243K), Calendly ($202K), ARB Interactive ($197K), DailyPay ($190K), Backstage ($187K), Baylor S&W ($177K).
+
+• DailyPay ($190K) and TeePublic ($243K) show past-due renewal dates (-14d, -45d). Both have Green/Upsell sentiment — likely already renewed but need status confirmation in Salesforce.
+
+• D2L ($45K, Partial Churn, Yellow) is also past renewal date (-13d). Ariana: resolve or close.
+
+• Bark & Co. ($96K, Green, Upsell) renews in 47 days (May 31). AE vacancy flagged — new AE needs to be assigned and introduced before renewal.
+
+• Thimble Insurance ($28K) renews in 16 days (Apr 30). No outlook, Unknown sentiment. Needs same-day outreach.
+
+• Calendly ($202K) — Red sentiment (30/100), 48% EV, 51 MAU. Limited to one team only. Alex Ho TSM. Needs engagement plan before transition.
+
+• Brinks ($62K) — Red sentiment + Partial Churn. Team too small to use PS services. Needs churn save or close conversation.
+
+• 14 accounts have stale sentiment (104+ days, auto-reset). TSM engagement gap across the book — highest ARR stale accounts: 1Password ($241K), ARB Interactive ($197K), A Place for Mom ($153K), Backstage ($187K).
+
+• Corel Corporation ($192K, Partial Churn, Green sentiment, Ariana) — Partial Churn despite Green is a contradictory signal. Investigate before Sept 2026 renewal (169 days).
+
+—————————————————————————————
+🔴 RISK & ATTENTION
+—————————————————————————————
+
+• Bentley Systems ($1.04M) — Red health (34), Vol at 4.6%, usage health Red. PSP Advanced at 0% despite starting Oct 2025. No renewal outlook set. No recent meeting context — Alex to drive immediate outreach and engagement plan. TSM/CSA: Abi Moosa.
+
+• Vizient, Inc. ($290K) — Health score 5, zero events, zero MAU. Likely a new land not yet deployed. Requires immediate deployment investigation. CSM: Alex Ho. No PS project active.
+
+• Uniswap Labs ($268K) — Red health (33), Partial Churn outlook. Renewal in 78 days (Jul 1). Vol at 29%. Per forecast call: Blair needs to follow up; Alison Rub identified as backup contact. Escalate by end of week.
+
+• Grailed ($252K) — Red health (35), Full Churn outlook. Renewal in 78 days (Jul 1). MAU only 10. CSM: Ariana Henck. Save plan or managed transition needed before end of April.
+
+• Providence Health ($271K) — Red health (43), Full Churn forecast. MAU only 18. Renewal Jan 2027. Mike Jackson: EBR and executive alignment needed before Q3 close.
+
+• Meridian Credit Union ($150K) — Red health (21), zero events, zero MAU. PSP Basic started Jan 2026, 0% complete. Likely not instrumented. Abi Moosa: confirm deployment status and drive first milestone this week.
+
+• Anywhere Real Estate — HIGH RISK, not a $250K+ account but flagged separately. Entire customer team let go; Abi is the only active relationship, AE (Mike) gets ignored. Meeting with Bethany (Apr 11) — Abi to report outcome. Transition on hold until new team confirmed.
+
+• Questrade ($738K) — Vol at 12% despite $738K ARR and PSP Advanced in flight. Abi rolling off; James Appleton transitioned end of March. Sally Bregman may request Abi stays (Toronto proximity). Under-utilization needs to be addressed in next QBR.
+
+—————————————————————————————
+📈 WINS & PROGRESS
+—————————————————————————————
+
+• Gartner (Implementation) — Nitin Sethi leading complex multi-product implementation with Jenna Elliott attending Apr 6 sync. Taxonomy ~85% done for homepage team; reader team in progress. Vandana Kumar joining as program lead. Multi-track plan being built covering analytics, experimentation, guides/surveys, and session replay. Vendor deadlines (Experimentation Oct 2026, G&S end 2026) are driving sense of urgency.
+
+• DigitalOcean ($501K) — Abi confirmed as permanent CSA (Apr 6 decision). Customer pushing for early May EBR; security team reviewing AI capabilities. Strong executive relationships in place. Nitin shadowing for backup coverage. Renewal Oct 2026 — well-positioned.
+
+• WHOOP ($1.36M) — Yellow health (71), Vol at 99%, MAU 188. Healthiest account by ARR in the book. Mike Jackson leading.
+
+• The RealReal ($400K) — Experiment implementation at 50% progress (overdue but moving). Health at 74, vol at 117%. Mike Jackson driving.
+
+• Equinix ($282K) — Analytics implementation 14% complete (started Jan 2026, due May 2026). On pace. Mike Jackson leading. Yellow/Green health.
+
+• Versant — Implementation continuing; James Appleton staying through end of May. Alex rolling off within ~1 week. Rachel Reece and Ken Barrette continuing. Atlas (redesigned site, Next.js) launch targeted September. Synthetic device ID strategy agreed on to solve experimentation latency issues.
+
+• Gusto ($284K) — Green health (82), Vol 114%, MAU 154. Renewal Sep 2026 (~140d) — Mike Jackson to begin renewal prep.
+
+• SmartBear ($254K) & ecobee ($360K) — Both Green health, solid adoption, Ariana Henck leading.
+
+—————————————————————————————
+⚠️ ACTION ITEMS FOR PIYUSH / GANIT / JENNA
+—————————————————————————————
+
+1. Bentley Systems ($1.04M Red) — Alex to develop engagement plan and share with leadership by Apr 18. Need to understand root cause for 4.6% vol.
+
+2. Uniswap (78-day renewal, Partial Churn) — Blair follow-up urgent. Alex to confirm plan by EOW.
+
+3. Grailed (78-day renewal, Full Churn) — Ariana to present save/churn plan by Apr 18. Ganit may want visibility given $252K.
+
+4. Vizient (Health score 5) — Alex to investigate: deployed? CSM engaged? No data suggests onboarding failure.
+
+5. Anywhere Real Estate — Abi to report Friday meeting outcome. Transition decision deferred pending customer team clarity.
+
+6. Account Transitions — Multiple TSM/CSA pairings in flux. DigitalOcean (keep Abi permanently) needs ops alignment. Alex to confirm with Piyush on Digital Ocean decision by EOW.
+
+7. AI Week impact — Most of the team in NYC this week (Apr 13-17). Expect reduced customer-facing bandwidth. No critical deliverables should be missed for R-90 accounts.
+
+—————————————————————————————
+📋 DASHBOARD
+Interactive HTML dashboard attached with PS Projects and 250K+ Accounts tabs.
+
+— Alex Ho`;
+
+  document.getElementById('exec-content').textContent = summary;
+}
+
+// ===== INIT =====
+renderPS();
+renderAccounts();
+renderTSM();
+renderTSMAlerts();
+renderExec();
+</script>
+</body>
+</html>
